@@ -1,0 +1,121 @@
+[
+  {
+    "id": "si-integration",
+    "title": "Integrasi sistem: dari arsitektur ke diagnosis",
+    "customer": "SI",
+    "role": "programmer",
+    "roleLabel": "Programmer / Automation Engineer",
+    "products": [
+      "TwinCAT",
+      "EtherCAT",
+      "IPC"
+    ],
+    "summary": "Susun gambaran sistem, pahami koneksi, dan dokumentasikan integrasi lintas perangkat.",
+    "outcome": "Mampu menjelaskan arsitektur integrasi dan menyiapkan catatan diagnosis.",
+    "steps": [
+      "start",
+      "connection",
+      "mapping",
+      "diagnostic"
+    ]
+  },
+  {
+    "id": "si-commissioning",
+    "title": "Persiapan commissioning sistem terintegrasi",
+    "customer": "SI",
+    "role": "commissioning",
+    "roleLabel": "Commissioning Engineer",
+    "products": [
+      "TwinCAT",
+      "EtherCAT"
+    ],
+    "summary": "Bangun checklist target, mapping, serta pengamatan status sebelum commissioning.",
+    "outcome": "Checklist persiapan integrasi yang dapat ditinjau bersama tim proyek.",
+    "steps": [
+      "start",
+      "connection",
+      "mapping",
+      "diagnostic"
+    ]
+  },
+  {
+    "id": "machine-programming",
+    "title": "Engineering untuk pembuat mesin",
+    "customer": "MM",
+    "role": "programmer",
+    "roleLabel": "Programmer / Automation Engineer",
+    "products": [
+      "TwinCAT",
+      "I/O",
+      "IPC"
+    ],
+    "summary": "Kenali hubungan runtime, perangkat mesin, variabel, dan dokumentasi proyek.",
+    "outcome": "Memiliki peta komponen serta catatan mapping untuk proyek latihan.",
+    "steps": [
+      "start",
+      "mapping",
+      "connection",
+      "reference"
+    ]
+  },
+  {
+    "id": "machine-commissioning",
+    "title": "Persiapan serah terima dan commissioning mesin",
+    "customer": "MM",
+    "role": "commissioning",
+    "roleLabel": "Commissioning Engineer",
+    "products": [
+      "TwinCAT",
+      "EtherCAT",
+      "I/O"
+    ],
+    "summary": "Susun urutan pemeriksaan koneksi, kanal I/O, dan dokumentasi hasil pemeriksaan.",
+    "outcome": "Dokumen persiapan pemeriksaan serta informasi pendukung serah terima.",
+    "steps": [
+      "connection",
+      "mapping",
+      "diagnostic",
+      "reference"
+    ]
+  },
+  {
+    "id": "eu-maintenance",
+    "title": "Troubleshooting untuk tim maintenance",
+    "customer": "EU",
+    "role": "maintenance",
+    "roleLabel": "Maintenance / Teknisi",
+    "products": [
+      "TwinCAT",
+      "IPC",
+      "Motion"
+    ],
+    "summary": "Identifikasi sistem, kumpulkan konteks error, dan siapkan eskalasi ke support.",
+    "outcome": "Mampu membuat laporan gangguan yang jelas tanpa menebak penyebabnya.",
+    "steps": [
+      "start",
+      "diagnostic",
+      "error",
+      "reference"
+    ]
+  },
+  {
+    "id": "eu-engineering",
+    "title": "Memahami sistem otomasi di fasilitas Anda",
+    "customer": "EU",
+    "role": "programmer",
+    "roleLabel": "Programmer / Automation Engineer",
+    "products": [
+      "TwinCAT",
+      "EtherCAT",
+      "IPC"
+    ],
+    "summary": "Pelajari identitas target serta cara mendokumentasikan sistem yang sudah berjalan.",
+    "outcome": "Inventaris sistem dan checklist informasi teknis untuk kolaborasi dengan vendor.",
+    "steps": [
+      "start",
+      "connection",
+      "diagnostic",
+      "reference"
+    ]
+  }
+]

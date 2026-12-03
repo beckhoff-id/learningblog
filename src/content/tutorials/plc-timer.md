@@ -23,3 +23,7 @@
   "result": "Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi."
 }
 ---
+
+Susun kasus uji untuk transisi yang bergantung pada waktu. Gambarkan urutan dan kondisi awal. Tulis hasil yang diharapkan sebelum dan setelah waktu uji. Uji batas transisi dalam simulasi.
+
+Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi.

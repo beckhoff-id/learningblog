@@ -19,6 +19,11 @@
     "Identifikasi folder yang tumbuh dari laporan yang tersedia.",
     "Tinjau opsi retensi bersama pengelola sistem."
   ],
-  "result": "Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi."
+  "result": "Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi.",
+  "cheatsheet": true
 }
 ---
+
+Inventarisasi ruang disk tanpa mengubah sistem produksi. Catat kapasitas dan ruang kosong. Identifikasi folder yang tumbuh dari laporan yang tersedia. Tinjau opsi retensi bersama pengelola sistem.
+
+Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi.

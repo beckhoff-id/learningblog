@@ -20,6 +20,11 @@
     "Catat penggunaan sumber daya pada rentang waktu tetap.",
     "Tulis batas kesimpulan dari hasil perbandingan."
   ],
-  "result": "Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi."
+  "result": "Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi.",
+  "cheatsheet": false
 }
 ---
+
+Buat matriks uji untuk membaca CPU dan memori pada beban yang berbeda. Definisikan skenario normal dan skenario beban tinggi. Catat penggunaan sumber daya pada rentang waktu tetap. Tulis batas kesimpulan dari hasil perbandingan.
+
+Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi.

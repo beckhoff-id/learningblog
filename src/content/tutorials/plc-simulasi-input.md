@@ -23,3 +23,7 @@
   "result": "Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi."
 }
 ---
+
+Latihan memetakan perilaku kontrol sebelum memakai perangkat fisik. Tentukan skenario input normal. Catat keluaran yang diharapkan untuk setiap skenario. Bandingkan catatan dengan hasil simulasi.
+
+Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi.

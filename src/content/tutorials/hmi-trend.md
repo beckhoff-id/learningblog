@@ -22,3 +22,7 @@
   "result": "Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi."
 }
 ---
+
+Rancang tampilan tren dengan satuan dan rentang yang jelas. Pilih variabel beserta satuannya. Tentukan rentang waktu sesuai kebutuhan pembaca. Bandingkan dua skenario menggunakan data simulasi.
+
+Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi.

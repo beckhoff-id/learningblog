@@ -6,7 +6,61 @@ Astro website deployed to https://beckhoff-id.github.io/learncamp/ through GitHu
 
 Use Node.js 24, then run `npm ci` and `npm run dev`. Build with `npm run build`.
 
-Content lives in `src/content/material/`. Current posts are demonstration content requiring technical review before use.
+## Content
+
+Post content has two collections:
+
+```text
+src/content/tutorials/       # Tutorial Markdown
+src/content/articles/        # Article Markdown
+src/data/learning-paths.json # Ordered references to existing post IDs
+```
+
+Current posts are demonstration content requiring technical review before use.
+Each post has a globally unique `id`. Keep this ID stable when moving or renaming a file.
+The `format` must match its collection (`tutorial` or `article`). A tutorial with
+`basic: true` also appears in Langkah dasar.
+
+Cheat Sheet is an admin-curated view of articles, not a separate content collection
+or a reader's personal bookmark list. Set `cheatsheet: true` in an article's
+frontmatter to include it, or `false` to remove it. The same article remains in
+Artikel and uses the same reader and URL. Three sample articles are marked for
+local review: `reference`, `ipc-boot`, and `ipc-storage`.
+
+Learning paths contain descriptive metadata and an ordered `steps` array of post
+IDs. They may reference both tutorials and articles without duplicating post
+content. The build rejects duplicate post IDs and missing learning-path targets.
+To change a path's table of contents, edit `src/data/learning-paths.json`.
+
+## Card thumbnails and previews
+
+Cards use a 16:9 thumbnail, a 10px title-to-preview gap, an excerpt of the Markdown
+body, and product tags below. Publication dates remain metadata for sorting but
+are not shown on cards. Excerpts fit up to three rendered lines, including the
+inline Selengkapnya link; they are recalculated on resize and font loading rather
+than cut at a fixed character count. Learning paths use their description and
+outcome for previews, with the role retained below their tags.
+
+Add a thumbnail to post frontmatter (JSON format in the current examples):
+
+```json
+"thumbnail": {
+  "src": "images/my-thumbnail.webp",
+  "alt": "Tampilan konfigurasi proyek latihan"
+}
+```
+
+Local paths are relative to the site base; absolute HTTPS media URLs also work.
+Learning path objects support the same thumbnail fields. Without an assigned
+thumbnail, cards use category-based crops of `public/images/thumbnail-samples.png`.
+This generated contact sheet is temporary illustrative artwork, not photographs
+of identified Beckhoff products, verified engineering screenshots, or benchmark
+results. Replace it with reviewed, relevant post imagery before editorial launch.
+The sample Markdown bodies were populated from the existing goal, steps, and
+result fields so previews no longer depend on the summary field.
+
+These card composition rules are blog-specific overrides, not changes to the
+shared design system.
 
 ## Deployment
 

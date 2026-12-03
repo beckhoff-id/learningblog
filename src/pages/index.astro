@@ -1,13 +1,29 @@
 ---
 import { getCollection } from 'astro:content';
-const materials = (await getCollection('material')).map(entry => entry.data)
+import learningPaths from '../data/learning-paths.json';
+const materials = (await Promise.all([getCollection('tutorials'), getCollection('articles')])).flat().map(entry => ({
+  ...entry.data,
+  bodyText: (entry.body ?? '').replace(/```[\s\S]*?```/g, ' ').replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/<[^>]+>/g, ' ')
+    .replace(/^\s{0,3}#{1,6}\s+.*$/gm, ' ').replace(/^\s*(?:[-*+>] |\d+\. )/gm, '')
+    .replace(/[*_`~]/g, '').replace(/\s+/g, ' ').trim(),
+}))
   .sort((a, b) => b.published.localeCompare(a.published));
+const ids = new Set();
+for (const post of materials) {
+  if (ids.has(post.id)) throw new Error('Duplicate post ID: ' + post.id);
+  ids.add(post.id);
+}
+for (const path of learningPaths) for (const id of path.steps) {
+  if (!ids.has(id)) throw new Error('Missing post ' + id + ' in learning path ' + path.id);
+}
+const pathCatalog = JSON.stringify(learningPaths).replace(/</g, '\\u003c');
 const catalog = JSON.stringify(materials).replace(/</g, '\\u003c');
 ---
-<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Beckhoff ID Blog by Beckhoff Indonesia"><title>Beckhoff ID Blog</title><link rel="stylesheet" href="badge.css"><link rel="stylesheet" href="learning.css"></head><body><header><div class="container brand"><a href="index.html"><img src="Beckhoff_logo_nat_a4_white_rgb.svg" alt="Beckhoff Indonesia" width="272" height="20"></a></div></header><nav class="top" aria-label="Navigasi utama"><div class="container"><button type="button" class="menu-toggle" aria-controls="nav-items" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span>Menu</span><span class="menu-divider" aria-hidden="true">›</span><span id="menu-current">Beranda</span></button><div id="nav-items"><button data-view="all" aria-current="page">Beranda</button><button data-view="course">Pembelajaran</button><button data-view="tutorial">Tutorial</button><button data-view="article">Artikel</button></div></div></nav><main><div class="intro-search">
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Beckhoff ID Blog by Beckhoff Indonesia"><title>Beckhoff ID Blog</title><link rel="stylesheet" href="badge.css"><link rel="stylesheet" href="learning.css"></head><body><header><div class="container brand"><a href="index.html"><img src="Beckhoff_logo_nat_a4_white_rgb.svg" alt="Beckhoff Indonesia" width="272" height="20"></a></div></header><nav class="top" aria-label="Navigasi utama"><div class="container"><button type="button" class="menu-toggle" aria-controls="nav-items" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span>Menu</span><span class="menu-divider" aria-hidden="true">›</span><span id="menu-current">Beranda</span></button><div id="nav-items"><button data-view="all" aria-current="page">Beranda</button><button data-view="course">Pembelajaran</button><button data-view="tutorial">Tutorial</button><button data-view="article">Artikel</button><button data-view="cheatsheet">Cheat Sheet</button></div></div></nav><main><div class="intro-search">
 <div id="intro-particles" aria-hidden="true"></div>
 <div class="container"><div class="page-intro">
-  <h1>Catatan kontrol otomasi</h1>
+  <h1>Catatan teknis seputar otomasi</h1>
   <p>Artikel teknis, tutorial, dan materi belajar pelengkap untuk anda.</p>
   
 </div></div>
@@ -22,4 +38,4 @@ const catalog = JSON.stringify(materials).replace(/</g, '\\u003c');
   <div id="basic-cards"></div>
   <nav id="basic-pagination" class="pagination" aria-label="Pagination langkah dasar"></nav>
   <p id="basic-no-results" class="empty" hidden>Tidak ada langkah dasar yang cocok.</p>
-</section></div><div id="reader" hidden></div></section></div></div></main><footer><div class="container footer-inner"><strong>Beckhoff Automation Indonesia</strong><p class="footer-support">Panduan resmi tersedia di <a href="https://infosys.beckhoff.com/">Beckhoff Information System</a>. Bantuan terkait problem spesifik, silakan hubungi <a href="mailto:support@beckhoff.co.id">support@beckhoff.co.id</a>.</p></div></footer><script id="material-data" type="application/json" is:inline set:html={catalog}></script><script src="particles.min.js" is:inline></script><script src="learning.js" is:inline></script></body></html>
+</section></div><div id="reader" hidden></div></section></div></div></main><footer><div class="container footer-inner"><strong>Beckhoff Automation Indonesia</strong><p class="footer-support">Panduan resmi tersedia di <a href="https://infosys.beckhoff.com/">Beckhoff Information System</a>. Bantuan terkait problem spesifik, silakan hubungi <a href="mailto:support@beckhoff.co.id">support@beckhoff.co.id</a>.</p></div></footer><script id="learning-path-data" type="application/json" is:inline set:html={pathCatalog}></script><script id="material-data" type="application/json" is:inline set:html={catalog}></script><script src="particles.min.js" is:inline></script><script src="learning.js" is:inline></script></body></html>

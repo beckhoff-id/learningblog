@@ -19,6 +19,11 @@
     "Kumpulkan log yang tersedia dengan izin yang sesuai.",
     "Tulis perubahan terakhir dan gejala yang bisa diulang."
   ],
-  "result": "Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi."
+  "result": "Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi.",
+  "cheatsheet": false
 }
 ---
+
+Susun waktu kejadian dan perubahan terkait untuk investigasi. Catat waktu restart dan aktivitas yang sedang berjalan. Kumpulkan log yang tersedia dengan izin yang sesuai. Tulis perubahan terakhir dan gejala yang bisa diulang.
+
+Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi.

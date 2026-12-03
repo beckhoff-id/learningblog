@@ -23,3 +23,7 @@
   "result": "Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi."
 }
 ---
+
+Rancang input, output, dan status function block yang mudah diuji. Tentukan tanggung jawab blok. Pisahkan perintah, status, dan indikasi kegagalan. Tinjau tiga skenario penggunaan bersama tim.
+
+Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi.

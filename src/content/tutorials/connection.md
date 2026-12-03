@@ -2,7 +2,7 @@
 {
   "title": "Periksa koneksi engineering ke target",
   "kind": "Tutorial",
-  "format": "course",
+  "format": "tutorial",
   "products": [
     "TwinCAT",
     "IPC"
@@ -19,6 +19,12 @@
     "Bandingkan informasi target di proyek dengan inventaris perangkat. Catat perbedaannya tanpa mengaktifkan konfigurasi."
   ],
   "result": "Checklist koneksi terisi: identitas target, alamat jaringan, adaptor, dan pesan status yang terlihat.",
-  "id": "connection"
+  "id": "connection",
+  "basic": true,
+  "category": "plc"
 }
 ---
+
+Mengumpulkan informasi koneksi sebelum diagnosis lebih lanjut. Baca alamat jaringan komputer engineering dan target dari dokumentasi yang disetujui. Pastikan Anda mengetahui adaptor jaringan yang digunakan dan target yang dimaksud. Bandingkan informasi target di proyek dengan inventaris perangkat. Catat perbedaannya tanpa mengaktifkan konfigurasi.
+
+Checklist koneksi terisi: identitas target, alamat jaringan, adaptor, dan pesan status yang terlihat.

@@ -23,3 +23,7 @@
   "result": "Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi."
 }
 ---
+
+Rekam perubahan koneksi dengan konteks waktu yang konsisten. Catat waktu mulai dan gejala. Bandingkan catatan dari sisi pengirim dan penerima. Susun kronologi singkat untuk pengujian ulang.
+
+Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi.

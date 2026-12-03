@@ -20,6 +20,11 @@
     "Gunakan konfigurasi yang sama untuk pengulangan.",
     "Bandingkan median dan persentil dengan konteks beban."
   ],
-  "result": "Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi."
+  "result": "Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi.",
+  "cheatsheet": false
 }
 ---
+
+Contoh metode perbandingan saat beban kerja berubah. Tetapkan skenario dan durasi pengukuran. Gunakan konfigurasi yang sama untuk pengulangan. Bandingkan median dan persentil dengan konteks beban.
+
+Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi.

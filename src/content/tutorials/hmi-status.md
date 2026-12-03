@@ -22,3 +22,7 @@
   "result": "Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi."
 }
 ---
+
+Siapkan tampilan status yang mudah dipahami operator. Daftar status yang perlu dibaca operator. Susun label dan tampilan saat data belum tersedia. Uji tampilan dengan data contoh.
+
+Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi.

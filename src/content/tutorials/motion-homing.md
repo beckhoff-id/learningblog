@@ -23,3 +23,7 @@
   "result": "Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi."
 }
 ---
+
+Siapkan kasus uji untuk posisi referensi dan penanganan status. Dokumentasikan tujuan referensi axis. Susun kasus normal dan kasus referensi tidak tercapai. Tinjau hasil menggunakan simulasi sebelum uji mesin.
+
+Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi.

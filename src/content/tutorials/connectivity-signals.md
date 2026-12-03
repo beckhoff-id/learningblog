@@ -23,3 +23,7 @@
   "result": "Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi."
 }
 ---
+
+Siapkan daftar data yang akan ditukar antara dua aplikasi. Daftar nama, satuan, dan pemilik data. Tentukan cara mengenali data yang tidak lagi diperbarui. Tinjau daftar dengan kedua tim integrasi.
+
+Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi.

@@ -2,7 +2,7 @@
 {
   "title": "Membaca status dan menyusun catatan diagnosis",
   "kind": "Troubleshooting",
-  "format": "course",
+  "format": "tutorial",
   "products": [
     "TwinCAT",
     "EtherCAT"
@@ -19,6 +19,12 @@
     "Simpan log yang relevan sesuai kebijakan perusahaan dan tuliskan langkah pemicu yang telah diamati."
   ],
   "result": "Catatan diagnosis memisahkan fakta pengamatan, langkah pemicu, dan dugaan penyebab.",
-  "id": "diagnostic"
+  "id": "diagnostic",
+  "basic": true,
+  "category": "plc"
 }
 ---
+
+Membuat catatan masalah yang dapat direproduksi dan diteruskan ke support. Salin teks pesan lengkap, kode error, waktu kejadian, dan versi software. Catat kondisi yang diharapkan dibandingkan kondisi aktual. Simpan log yang relevan sesuai kebijakan perusahaan dan tuliskan langkah pemicu yang telah diamati.
+
+Catatan diagnosis memisahkan fakta pengamatan, langkah pemicu, dan dugaan penyebab.

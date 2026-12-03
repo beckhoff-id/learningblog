@@ -23,3 +23,7 @@
   "result": "Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi."
 }
 ---
+
+Latihan mencatat perubahan status axis dalam proyek uji. Tentukan status awal dan kondisi akhir yang diharapkan. Jalankan skenario pada lingkungan simulasi. Catat perintah dan status dengan urutan waktu.
+
+Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi.

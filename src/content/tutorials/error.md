@@ -23,3 +23,7 @@
   "id": "error"
 }
 ---
+
+Mengumpulkan konteks kode error tanpa menebak arti atau solusi. Rekam kode 0x001A beserta teks lengkap dan komponen yang mengeluarkannya. Catat model perangkat, firmware, versi TwinCAT, serta langkah sebelum pesan muncul. Cari kode beserta konteks produknya pada dokumentasi resmi yang sesuai; jangan menyimpulkan dari kode saja.
+
+Tersedia paket informasi untuk menelusuri dokumentasi atau meminta bantuan support.

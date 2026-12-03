@@ -65,3 +65,14 @@ footer{display:block;background:#626a71;color:#fff;padding:24px 0}
 }
 
 .material-category + .material-category{margin-top:40px}
+
+/* Blog card override: image, body excerpt, then product tags. */
+.card{padding:0;gap:0;overflow:hidden;align-items:stretch}
+.card-thumbnail{display:block;width:100%;aspect-ratio:16/9;height:auto;object-fit:cover;background-color:var(--surface);flex:none}
+.thumbnail-sample{background-image:url('images/thumbnail-samples.png');background-size:300% 200%;background-position:var(--tile-x) var(--tile-y)}
+.card-content{padding:20px;display:flex;flex:1;flex-direction:column;gap:10px;min-width:0}
+.card-content h3{margin:0;line-height:1.4}
+.card .card-preview{margin:0;font-size:16px;line-height:1.4;overflow-wrap:anywhere}
+.preview-more{white-space:nowrap;font-weight:600;text-decoration:none}
+.preview-more:hover{text-decoration:underline}
+.card-footer{display:grid;gap:10px;margin-top:auto;padding-top:5px}

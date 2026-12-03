@@ -23,3 +23,7 @@
   "result": "Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi."
 }
 ---
+
+Buat catatan koneksi yang bisa digunakan saat pindah lingkungan uji. Catat identitas sumber dan tujuan. Verifikasi akses yang disetujui di lingkungan latihan. Simpan parameter dan hasil pemeriksaan.
+
+Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi.

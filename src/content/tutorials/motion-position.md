@@ -23,3 +23,7 @@
   "result": "Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi."
 }
 ---
+
+Susun catatan diagnosis posisi pada satu siklus simulasi. Tentukan posisi target dan satuan. Catat posisi perintah dan aktual dengan acuan waktu yang sama. Tandai bagian siklus yang memerlukan pemeriksaan lanjut.
+
+Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi.

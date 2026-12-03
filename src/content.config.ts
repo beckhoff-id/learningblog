@@ -2,11 +2,12 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-const material = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/material' }),
-  schema: z.object({
+const postSchema = z.object({
     id: z.string(),
-    format: z.enum(['course', 'tutorial', 'article']),
+    format: z.enum(['tutorial', 'article']),
+    basic: z.boolean().default(false),
+    cheatsheet: z.boolean().default(false),
+    thumbnail: z.object({ src: z.string(), alt: z.string() }).optional(),
     kind: z.string(),
     category: z.enum(['plc', 'hmi', 'motion', 'connectivity', 'editorial', 'benchmark', 'ipc']).optional(),
     title: z.string(),
@@ -18,6 +19,20 @@ const material = defineCollection({
     keywords: z.string(),
     goal: z.string(),
     steps: z.array(z.string()),
-  }).passthrough(),
-});
-export const collections = { material };
+  }).passthrough();
+
+function posts(folder: string, format: 'tutorial' | 'article') {
+  return defineCollection({
+    loader: glob({ pattern: '**/*.md', base: './src/content/' + folder }),
+    schema: postSchema.refine(post => post.format === format, {
+      message: 'Post format must match its collection folder',
+    }).refine(post => !post.cheatsheet || format === 'article', {
+      message: 'Only articles can be bookmarked as Cheat Sheet',
+    }),
+  });
+}
+
+export const collections = {
+  tutorials: posts('tutorials', 'tutorial'),
+  articles: posts('articles', 'article'),
+};

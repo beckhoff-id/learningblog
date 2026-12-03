@@ -2,7 +2,7 @@
 {
   "title": "Kenali alur kerja TwinCAT dan EtherCAT",
   "kind": "Mulai di sini",
-  "format": "course",
+  "format": "tutorial",
   "products": [
     "TwinCAT",
     "EtherCAT",
@@ -20,6 +20,12 @@
     "Pisahkan koneksi Ethernet engineering dari jalur EtherCAT pada catatan topologi."
   ],
   "result": "Anda memiliki daftar perangkat dan diagram hubungan antarkomponen untuk dibahas bersama instruktur.",
-  "id": "start"
+  "id": "start",
+  "basic": true,
+  "category": "plc"
 }
 ---
+
+Membedakan peran engineering, runtime, dan jaringan I/O. Identifikasi komputer engineering dan target runtime pada diagram atau dokumentasi proyek Anda. Catat perangkat IPC, coupler, serta terminal I/O yang digunakan. Pisahkan koneksi Ethernet engineering dari jalur EtherCAT pada catatan topologi.
+
+Anda memiliki daftar perangkat dan diagram hubungan antarkomponen untuk dibahas bersama instruktur.

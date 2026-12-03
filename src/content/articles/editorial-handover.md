@@ -19,6 +19,11 @@
     "Catat batasan dan hasil pengujian terakhir.",
     "Tetapkan lokasi arsip dan penanggung jawab."
   ],
-  "result": "Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi."
+  "result": "Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi.",
+  "cheatsheet": false
 }
 ---
+
+Susun dokumen yang membantu tim penerima melanjutkan proyek. Daftar versi aplikasi dan perangkat. Catat batasan dan hasil pengujian terakhir. Tetapkan lokasi arsip dan penanggung jawab.
+
+Catatan latihan siap ditinjau dan dibandingkan dengan dokumentasi resmi.

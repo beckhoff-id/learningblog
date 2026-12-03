@@ -2,7 +2,7 @@
 {
   "title": "Memahami pemetaan variabel ke I/O",
   "kind": "Tutorial",
-  "format": "course",
+  "format": "tutorial",
   "products": [
     "TwinCAT",
     "EtherCAT",
@@ -20,6 +20,12 @@
     "Dokumentasikan hubungan variabel dan kanal; diskusikan validasinya dengan instruktur sebelum praktik perangkat."
   ],
   "result": "Tabel mapping contoh memiliki nama variabel, tipe data, nama kanal, dan catatan pemeriksaan.",
-  "id": "mapping"
+  "id": "mapping",
+  "basic": true,
+  "category": "plc"
 }
 ---
+
+Menjelaskan hubungan variabel aplikasi dengan kanal input, memakai contoh simulasi. Buka proyek latihan terpisah dari proyek produksi. Buat daftar variabel input dan cocokkan tipenya dengan daftar kanal contoh. Dokumentasikan hubungan variabel dan kanal; diskusikan validasinya dengan instruktur sebelum praktik perangkat.
+
+Tabel mapping contoh memiliki nama variabel, tipe data, nama kanal, dan catatan pemeriksaan.
