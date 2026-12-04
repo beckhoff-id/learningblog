@@ -1,6 +1,6 @@
 # Beckhoff ID Blog
 
-Astro website deployed to https://beckhoff-id.github.io/learncamp/ through GitHub Actions.
+Astro website deployed to https://beckhoff-id.github.io/learningblog/ through GitHub Actions.
 
 ## Development
 
