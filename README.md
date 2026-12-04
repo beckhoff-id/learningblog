@@ -6,6 +6,17 @@ Astro website deployed to https://beckhoff-id.github.io/learningblog/ through Gi
 
 Use Node.js 24, then run `npm ci` and `npm run dev`. Build with `npm run build`.
 
+## Typography
+
+The user-selected blog pairing uses IBM Plex Sans for UI, cards, headings and
+controls, and Barlow Semi Condensed for article/tutorial prose. Code remains
+monospaced. The user approved this pairing as the maintained design-system
+standard and directed its adoption by the Internal Design System Coordinator.
+Fonts are self-hosted
+from Fontsource packages 5.3.0, Latin subset, in `public/fonts`, with each family's
+license included. `public/fonts.css` declares regular, semibold, bold and regular
+italic faces with `font-display: swap`; no third-party font request is needed.
+
 ## Content
 
 Post content has two collections:
@@ -33,6 +44,15 @@ content. The build rejects duplicate post IDs and missing learning-path targets.
 To change a path's table of contents, edit `src/data/learning-paths.json`.
 
 ## Card thumbnails and previews
+
+Product names, colors, and filter order are maintained in `src/data/products.md`.
+Edit this Markdown file to add a product or change its `background`, `text`, and
+optional `border` colors (six-digit hex). Both search filters and every card or
+reader tag use this one registry. Posts continue to reference product names in
+their `products` array. XTS and Vision are available even before posts use them;
+selecting an unused product shows the normal empty state. The build rejects
+duplicate names, malformed colors, and undefined product references. Product
+selection remains OR-based; selecting nothing shows all matching posts.
 
 Cards use a 16:9 thumbnail, a 10px title-to-preview gap, an excerpt of the Markdown
 body, and product tags below. Publication dates remain metadata for sorting but
@@ -63,5 +83,7 @@ These card composition rules are blog-specific overrides, not changes to the
 shared design system.
 
 ## Deployment
+
+The homepage keeps a compact text intro and shared search. Hero action buttons and the illustrative workshop scene have been removed from the page.
 
 Repository Settings > Pages > Source: GitHub Actions. Pushes to main publish the site.

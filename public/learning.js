@@ -9,14 +9,19 @@ function renderPaths(){
   ));
   $('#list-title').textContent='Modul pembelajaran profesional';
   $('#result-count').textContent=result.length+' paket';$('#cards').innerHTML=result.map(p=>renderCard(p, true)).join('');schedulePreviews();$('#pagination').hidden=true;$('#no-results').hidden=!!result.length;$('#no-results').textContent=view==='course'?'Tidak ada paket yang cocok. Coba nama peran lain atau kurangi filter produk.':'Tidak ada materi yang cocok. Coba istilah lain atau kurangi filter produk.';}
-function openPath(id){const p=learningPaths.find(p=>p.id===id);if(!p)return showList();active='path/'+id;$('#listing').hidden=true;$('#reader').hidden=false;$('#reader').innerHTML=`<div class="article-header"><button id="back-paths" class="text-button">← Semua paket pembelajaran</button><p class="eyebrow">${customerLabels[p.customer]} / ${p.roleLabel}</p><h1>${p.title}</h1><p>${p.summary}</p><div class="product-tags">${badges(p)}</div></div><div class="callout"><strong>Hasil belajar</strong><p>${p.outcome}</p><p>Prasyarat: dasar penggunaan komputer dan lingkungan latihan. Paket contoh ini belum ditinjau teknis.</p></div><h2>Urutan belajar · ${p.steps.length} langkah</h2><ol class="path-steps">${p.steps.map((id,i)=>{const m=materials.find(m=>m.id===id);return `<li><div><span class="meta">Langkah ${i+1} · ${m.duration} ${completed.has(id)?'· Selesai':''}</span><h3>${m.title}</h3><p>${m.goal}</p></div><button data-path-lesson="${id}" data-parent-path="${p.id}">${completed.has(id)?'Baca ulang':'Mulai langkah'} →</button></li>`;}).join('')}</ol>`;}
+function openPath(id){const p=learningPaths.find(p=>p.id===id);if(!p)return showList();active='path/'+id;updateViewIntro();$('#listing').hidden=true;$('#reader').hidden=false;$('#reader').innerHTML=`<div class="article-header"><button id="back-paths" class="text-button">← Semua paket pembelajaran</button><p class="eyebrow">${customerLabels[p.customer]} / ${p.roleLabel}</p><h1>${p.title}</h1><p>${p.summary}</p><div class="product-tags">${badges(p)}</div></div><div class="callout"><strong>Hasil belajar</strong><p>${p.outcome}</p><p>Prasyarat: dasar penggunaan komputer dan lingkungan latihan. Paket contoh ini belum ditinjau teknis.</p></div><h2>Urutan belajar · ${p.steps.length} langkah</h2><ol class="path-steps">${p.steps.map((id,i)=>{const m=materials.find(m=>m.id===id);return `<li><div><span class="meta">Langkah ${i+1} · ${m.duration} ${completed.has(id)?'· Selesai':''}</span><h3>${m.title}</h3><p>${m.goal}</p></div><button data-path-lesson="${id}" data-parent-path="${p.id}">${completed.has(id)?'Baca ulang':'Mulai langkah'} →</button></li>`;}).join('')}</ol>`;}
 let activePath=null;
 const chapters=materials.filter(x=>x.basic), selected=new Set();const PAGE_SIZE=6;let currentPage=1,basicPage=1;let searchQuery='';let view='all',active=null;let completed=new Set();try{completed=new Set(JSON.parse(localStorage.getItem('beckhoff-learning-completed')||'[]'));}catch{}
 const $=s=>document.querySelector(s),escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function save(){try{localStorage.setItem('beckhoff-learning-completed',JSON.stringify([...completed]));}catch{}}
-const tagTones = {TwinCAT:'software', EtherCAT:'network', IPC:'hardware', 'I/O':'signals', Motion:'motion'};
+const productDefinitions = JSON.parse(document.getElementById('product-data').textContent);
+const productMap = new Map(productDefinitions.map(product => [product.name, product]));
+function productStyle(name) {
+  const product = productMap.get(name);
+  return product ? '--tag-bg:'+product.background+';--tag-text:'+product.text+';--tag-border:'+product.border : '';
+}
 const monthYear = new Intl.DateTimeFormat('id-ID', {month:'long', year:'numeric', timeZone:'UTC'});
-function badges(m){return m.products.map(p=>`<span class="product-tag" data-tone="${tagTones[p]}">${p}</span>`).join('');}
+function badges(m){return m.products.map(p=>`<span class="product-tag" style="${productStyle(p)}">${escape(p)}</span>`).join('');}
 // Blog-specific card composition; shared tokens and tag styles stay unchanged.
 function thumbnail(item, isPath) {
   if (item.thumbnail?.src) {
@@ -65,6 +70,8 @@ const viewIntros = {
 };
 function updateViewIntro() {
   const [title, description] = viewIntros[view] ?? homeIntro;
+  const showHomeHero = view === 'all' && !active;
+  $('.intro-search').classList.toggle('is-home', showHomeHero);
   introTitle.textContent = title;
   introDescription.textContent = description;
 }
@@ -139,7 +146,7 @@ function filter(reset = true) {
   $('#list-title').textContent = view === 'cheatsheet' ? 'Cheat Sheet' : 'Post terbaru';
 }
 function showList(){active=null;$('#reader').hidden=true;$('#listing').hidden=false;filter();}
-function openMaterial(id){const m=materials.find(x=>x.id===id);if(!m){showList();return;}active=id;$('#listing').hidden=true;$('#reader').hidden=false;const sequence=activePath?learningPaths.find(p=>p.id===activePath)?.steps.map(id=>materials.find(m=>m.id===id))||chapters:chapters;const index=sequence.findIndex(x=>x.id===id);$('#reader').innerHTML=`<div class="article-header"><button class="text-button" id="back-list">← Kembali ke daftar materi</button><p class="eyebrow">${m.kind} / ${m.basic?'BAB '+(index+1):'BLOG TEKNIS'}</p><h1 tabindex="-1">${m.title}</h1><p>${m.summary}</p><div class="product-tags">${badges(m)}</div><p class="meta">${m.duration} · Materi contoh, belum ditinjau teknis</p></div><div class="reading-layout"><article class="article-body"><p>${escape(m.bodyText || '')}</p><div class="callout">Gunakan materi ini untuk mengevaluasi pengalaman belajar. Instruksi commissioning, detail menu, dan kompatibilitas versi harus mengikuti dokumentasi resmi.</div><section id="tujuan"><h2>Tujuan belajar</h2><p>${m.goal}</p></section><section id="prasyarat"><h2>Prasyarat & versi</h2><ul><li>Lingkungan latihan atau simulasi yang disetujui instruktur.</li><li>Dasar penggunaan komputer dan pembacaan dokumentasi perangkat.</li><li>Versi TwinCAT, firmware, dan model perangkat: isi sesuai lingkungan latihan; kompatibilitas belum diverifikasi pada contoh ini.</li></ul></section><section id="langkah"><h2>Langkah pembelajaran</h2>${m.steps.map((s,i)=>`<h3>${i+1}. ${['Persiapkan informasi','Periksa konteks','Dokumentasikan hasil'][i]}</h3><p>${s}</p>`).join('')}<h3>Template catatan latihan</h3><button id="copy-note" class="text-button">Salin template catatan</button><pre id="note-code">Produk / model:
+function openMaterial(id){const m=materials.find(x=>x.id===id);if(!m){showList();return;}active=id;updateViewIntro();$('#listing').hidden=true;$('#reader').hidden=false;const sequence=activePath?learningPaths.find(p=>p.id===activePath)?.steps.map(id=>materials.find(m=>m.id===id))||chapters:chapters;const index=sequence.findIndex(x=>x.id===id);$('#reader').innerHTML=`<div class="article-header"><button class="text-button" id="back-list">← Kembali ke daftar materi</button><p class="eyebrow">${m.kind} / ${m.basic?'BAB '+(index+1):'BLOG TEKNIS'}</p><h1 tabindex="-1">${m.title}</h1><p>${m.summary}</p><div class="product-tags">${badges(m)}</div><p class="meta">${m.duration} · Materi contoh, belum ditinjau teknis</p></div><div class="reading-layout"><article class="article-body"><p>${escape(m.bodyText || '')}</p><div class="callout">Gunakan materi ini untuk mengevaluasi pengalaman belajar. Instruksi commissioning, detail menu, dan kompatibilitas versi harus mengikuti dokumentasi resmi.</div><section id="tujuan"><h2>Tujuan belajar</h2><p>${m.goal}</p></section><section id="prasyarat"><h2>Prasyarat & versi</h2><ul><li>Lingkungan latihan atau simulasi yang disetujui instruktur.</li><li>Dasar penggunaan komputer dan pembacaan dokumentasi perangkat.</li><li>Versi TwinCAT, firmware, dan model perangkat: isi sesuai lingkungan latihan; kompatibilitas belum diverifikasi pada contoh ini.</li></ul></section><section id="langkah"><h2>Langkah pembelajaran</h2>${m.steps.map((s,i)=>`<h3>${i+1}. ${['Persiapkan informasi','Periksa konteks','Dokumentasikan hasil'][i]}</h3><p>${s}</p>`).join('')}<h3>Template catatan latihan</h3><button id="copy-note" class="text-button">Salin template catatan</button><pre id="note-code">Produk / model:
 Versi software / firmware:
 Tujuan:
 Hasil aktual:
@@ -154,7 +161,7 @@ $('#material-search').addEventListener('submit', event => {
   history.replaceState(null, '', location.href.split('#')[0] + viewHashes[view]);
   showList();
 });
-const products=['TwinCAT','EtherCAT','IPC','I/O','Motion'];$('#tags').innerHTML=products.map(p=>`<button type="button" class="product-tag" data-tone="${tagTones[p]}" aria-pressed="false" data-product="${p}"><svg class="tag-check" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 8 3 3 7-7"/></svg>${p}</button>`).join('');$('#tags').onclick=e=>{const t=e.target.closest('[data-product]');if(!t)return;const p=t.dataset.product;selected.has(p)?selected.delete(p):selected.add(p);t.setAttribute('aria-pressed',selected.has(p));history.replaceState(null,'',location.href.split('#')[0] + viewHashes[view]);showList();};
+const products=productDefinitions.map(product => product.name);$('#tags').innerHTML=products.map(p=>`<button type="button" class="product-tag" style="${productStyle(p)}" aria-pressed="false" data-product="${escape(p)}"><svg class="tag-check" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 8 3 3 7-7"/></svg>${escape(p)}</button>`).join('');$('#tags').onclick=e=>{const t=e.target.closest('[data-product]');if(!t)return;const p=t.dataset.product;selected.has(p)?selected.delete(p):selected.add(p);t.setAttribute('aria-pressed',selected.has(p));history.replaceState(null,'',location.href.split('#')[0] + viewHashes[view]);showList();};
 const viewButtons = document.querySelectorAll('[data-view]');
 function updateNavigation() {
   for (const button of viewButtons) {
@@ -222,3 +229,4 @@ if (window.particlesJS) {
     retina_detect: true
   });
 }
+

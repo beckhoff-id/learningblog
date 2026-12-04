@@ -35,4 +35,17 @@ function posts(folder: string, format: 'tutorial' | 'article') {
 export const collections = {
   tutorials: posts('tutorials', 'tutorial'),
   articles: posts('articles', 'article'),
+  productSettings: defineCollection({
+    loader: glob({ pattern: 'products.md', base: './src/data' }),
+    schema: z.object({
+      products: z.array(z.object({
+        name: z.string().trim().min(1),
+        background: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+        text: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+        border: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#D7DADE'),
+      })).min(1).refine(items => new Set(items.map(item => item.name.toLowerCase())).size === items.length, {
+        message: 'Product names must be unique',
+      }),
+    }),
+  }),
 };
