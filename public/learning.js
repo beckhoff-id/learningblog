@@ -229,4 +229,3 @@ if (window.particlesJS) {
     retina_detect: true
   });
 }
-
