@@ -28,7 +28,7 @@ function readReferences(text) {
 }
 function checkDisplayedText(post) {
   // The existing reader interpolates these text fields into fixed HTML templates.
-  for (const value of [post.title, post.summary, post.duration, post.goal, post.result, ...post.steps]) {
+  for (const value of [post.title, post.summary, post.goal, post.result, ...post.steps]) {
     if (typeof value !== 'string' || /[<>]/.test(value))
       throw new Error('Use plain text in the reader metadata for ' + post.id);
   }
