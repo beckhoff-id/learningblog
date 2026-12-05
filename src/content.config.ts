@@ -8,18 +8,19 @@ const postSchema = z.object({
     basic: z.boolean().default(false),
     cheatsheet: z.boolean().default(false),
     thumbnail: z.object({ src: z.string(), alt: z.string() }).optional(),
-    kind: z.string(),
-    category: z.enum(['plc', 'hmi', 'motion', 'connectivity', 'editorial', 'benchmark', 'ipc']).optional(),
+    category: z.array(z.string().min(1)).min(1).refine(items => new Set(items).size === items.length),
+    section: z.array(z.string().regex(/^[a-z0-9][a-z0-9-]*$/)).default([])
+      .refine(items => new Set(items).size === items.length),
     title: z.string(),
     summary: z.string(),
     published: z.string(),
     duration: z.string(),
     level: z.string(),
-    products: z.array(z.string()),
     keywords: z.string(),
     goal: z.string(),
     steps: z.array(z.string()),
-  }).passthrough();
+    result: z.string(),
+  });
 
 function posts(folder: string, format: 'tutorial' | 'article') {
   return defineCollection({
@@ -28,6 +29,8 @@ function posts(folder: string, format: 'tutorial' | 'article') {
       message: 'Post format must match its collection folder',
     }).refine(post => !post.cheatsheet || format === 'article', {
       message: 'Only articles can be bookmarked as Cheat Sheet',
+    }).refine(post => format !== 'tutorial' || post.section.length > 0, {
+      message: 'Tutorials must appear in at least one tutorial section',
     }),
   });
 }

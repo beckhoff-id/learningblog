@@ -9,6 +9,7 @@ dist/
 # Materialized locally from the private CMS and asset repositories.
 src/content/
 src/data/learning-paths.json
+src/data/listing.json
 src/data/products.md
 public/media/
 public/tools/

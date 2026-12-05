@@ -28,7 +28,7 @@ function readReferences(text) {
 }
 function checkDisplayedText(post) {
   // The existing reader interpolates these text fields into fixed HTML templates.
-  for (const value of [post.kind, post.title, post.summary, post.duration, post.goal, post.result, ...post.steps]) {
+  for (const value of [post.title, post.summary, post.duration, post.goal, post.result, ...post.steps]) {
     if (typeof value !== 'string' || /[<>]/.test(value))
       throw new Error('Use plain text in the reader metadata for ' + post.id);
   }
@@ -38,17 +38,23 @@ for (const collection of ['tutorials', 'articles']) {
   for (const name of (await readdir(join(published, collection))).sort()) {
     if (!/^[a-z0-9][a-z0-9-]*\.md$/.test(name)) throw new Error('Unexpected entry: ' + name);
     const bytes = await regularFile(join(published, collection, name));
-    const text = bytes.toString('utf8');
+    let text = bytes.toString('utf8');
     const header = text.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
     if (!header) throw new Error('Missing post metadata: ' + name);
-    const post = JSON.parse(header[1]);
+    let post = JSON.parse(header[1]);
     if (post.id + '.md' !== name) throw new Error('Post ID must match filename: ' + name);
+    if (Array.isArray(post.products) && !Array.isArray(post.category)) {
+      // Older review branches still store product tags under products.
+      const { category, products, kind, ...rest } = post;
+      post = { ...rest, category: products, section: category && category !== 'editorial' ? [category] : [] };
+      text = '---\n' + JSON.stringify(post) + '\n---\n' + text.slice(header[0].length);
+    }
     checkDisplayedText(post);
     readReferences(text);
-    await place('src/content/' + collection + '/' + name, bytes);
+    await place('src/content/' + collection + '/' + name, text);
   }
 }
-for (const filename of ['products.md', 'learning-paths.json']) {
+for (const filename of ['products.md', 'learning-paths.json', 'listing.json']) {
   const bytes = await regularFile(join(published, 'data', filename));
   if (filename.endsWith('.json')) readReferences(bytes.toString('utf8'));
   await place('src/data/' + filename, bytes);
