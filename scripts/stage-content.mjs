@@ -9,7 +9,6 @@ const published = resolve(cmsPath, 'published');
 const assets = resolve(assetsPath);
 const site = fileURLToPath(new URL('../', import.meta.url));
 const images = new Set();
-const mediaPattern = /\bmedia\/([a-f0-9]{64})\.(png|jpg|webp)\b/g;
 
 async function regularFile(path) {
   if (!(await lstat(path)).isFile()) throw new Error('Expected a regular file: ' + path);
@@ -21,10 +20,14 @@ async function place(relative, bytes) {
   await writeFile(destination, bytes, { flag: 'wx' });
 }
 function readReferences(text) {
-  for (const match of text.matchAll(mediaPattern)) images.add(match[0]);
-  for (const match of text.matchAll(/\bmedia\/[^\s"'()<>\]]+/g))
-    if (!/^media\/[a-f0-9]{64}\.(png|jpg|webp)$/.test(match[0]))
-      throw new Error('Invalid asset reference: ' + match[0]);
+  // Match relative media references, including Markdown links and JSON values.
+  // A path segment inside a profile or other external URL is not an asset.
+  for (const [, path] of text.matchAll(/(?:^|[\s"'(<])(?:\.\/)?(media\/[^\s"'()<>\]]+)/g)) {
+    if (!/^media\/[a-f0-9]{64}\.(png|jpg|webp)$/.test(path)) {
+      throw new Error('Invalid asset reference: ' + path);
+    }
+    images.add(path);
+  }
 }
 function checkDisplayedText(post) {
   // The existing reader interpolates these text fields into fixed HTML templates.
