@@ -22,6 +22,16 @@ function formattedPublication(value) {
   return (hasDay ? fullDate : monthYear).format(date);
 }
 function badges(m){return (m.category ?? m.products).map(p=>`<span class="product-tag" style="${productStyle(p)}">${escape(p)}</span>`).join('');}
+function authorByline(author) {
+  const name = author?.name ?? 'Penulis belum tercatat';
+  const initials = author?.name.split(/\s+/u).slice(0, 2).map(word => Array.from(word)[0]).join('').toLocaleUpperCase('id');
+  const fallback = initials
+    ? escape(initials)
+    : '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="8" cy="5" r="2.25"/><path d="M3.5 13v-.75a4.5 4.5 0 0 1 9 0V13"/></svg>';
+  const photo = author?.avatar ? `<img src="${escape(author.avatar)}" alt="" width="24" height="24" loading="lazy" decoding="async">` : '';
+  const content = `<span class="author-avatar" aria-hidden="true">${fallback}${photo}</span><span class="author-name">${escape(name)}</span>`;
+  return author?.url ? `<a class="post-author" href="${escape(author.url)}">${content}</a>` : `<span class="post-author">${content}</span>`;
+}
 const thumbnailTiles = new Map([['motion', 5], ['benchmark', 3], ['hmi', 1], ['ipc', 0], ['connectivity', 2], ['plc', 1]]);
 // Blog-specific card composition; shared tokens and tag styles stay unchanged.
 function thumbnail(item, isPath) {
@@ -35,7 +45,8 @@ function thumbnail(item, isPath) {
 function renderCard(item, isPath = false) {
   const body = isPath ? item.summary + ' ' + item.outcome : (item.summary.trim() || item.bodyText);
   const target = isPath ? 'paket/' : 'materi/';
-  return '<article class="card">'+thumbnail(item,isPath)+'<div class="card-content"><h3>'+escape(item.title)+'</h3><p class="card-preview"><span class="preview-text" data-full-text="'+escape(body || '')+'">'+escape(body || '')+'</span> <a class="preview-more" href="#'+target+escape(item.id)+'" aria-label="Selengkapnya: '+escape(item.title)+'">Selengkapnya</a></p><div class="card-footer"><div class="product-tags">'+badges(item)+'</div>'+(isPath?'<span class="meta">'+escape(item.roleLabel)+'</span>':'')+'</div></div></article>';
+  const byline = isPath ? '<span class="meta">'+escape(item.roleLabel)+'</span>' : authorByline(item.author);
+  return '<article class="card">'+thumbnail(item,isPath)+'<div class="card-content"><h3>'+escape(item.title)+'</h3><p class="card-preview"><span class="preview-text" data-full-text="'+escape(body || '')+'">'+escape(body || '')+'</span> <a class="preview-more" href="#'+target+escape(item.id)+'" aria-label="Selengkapnya: '+escape(item.title)+'">Selengkapnya</a></p><div class="card-footer"><div class="product-tags">'+badges(item)+'</div>'+byline+'</div></div></article>';
 }
 let previewFrame;
 function schedulePreviews() {
@@ -158,7 +169,7 @@ function filter(reset = true) {
   $('#list-title').textContent = view === 'cheatsheet' ? 'Cheat Sheet' : (searchQuery.trim() ? 'Hasil pencarian' : 'Post terbaru');
 }
 function showList(){active=null;$('#reader').hidden=true;$('#listing').hidden=false;filter();}
-function openMaterial(id){const m=materials.find(x=>x.id===id);if(!m){showList();return;}active=id;updateViewIntro();$('#listing').hidden=true;$('#reader').hidden=false;const sequence=activePath?learningPaths.find(p=>p.id===activePath)?.steps.map(id=>materials.find(m=>m.id===id))||chapters:chapters;const index=sequence.findIndex(x=>x.id===id);$('#reader').innerHTML=`<div class="article-header"><button class="text-button" id="back-list">← Kembali ke daftar materi</button><p class="eyebrow">${m.format==='article'?'Artikel':'Tutorial'} / ${m.basic?'BAB '+(index+1):'BLOG TEKNIS'}</p><h1 tabindex="-1">${m.title}</h1><p>${m.summary}</p><div class="product-tags">${badges(m)}</div><p class="meta"><time datetime="${escape(m.published)}">${formattedPublication(m.published)}</time> · Materi contoh, belum ditinjau teknis</p></div><div class="reading-layout"><article class="article-body"><p>${escape(m.bodyText || '')}</p><div class="callout">Gunakan materi ini untuk mengevaluasi pengalaman belajar. Instruksi commissioning, detail menu, dan kompatibilitas versi harus mengikuti dokumentasi resmi.</div><section id="tujuan"><h2>Tujuan belajar</h2><p>${m.goal}</p></section><section id="prasyarat"><h2>Prasyarat & versi</h2><ul><li>Lingkungan latihan atau simulasi yang disetujui instruktur.</li><li>Dasar penggunaan komputer dan pembacaan dokumentasi perangkat.</li><li>Versi TwinCAT, firmware, dan model perangkat: isi sesuai lingkungan latihan; kompatibilitas belum diverifikasi pada contoh ini.</li></ul></section><section id="langkah"><h2>Langkah pembelajaran</h2>${m.steps.map((s,i)=>`<h3>${i+1}. ${['Persiapkan informasi','Periksa konteks','Dokumentasikan hasil'][i]}</h3><p>${s}</p>`).join('')}<h3>Template catatan latihan</h3><button id="copy-note" class="text-button">Salin template catatan</button><pre id="note-code">Produk / model:
+function openMaterial(id){const m=materials.find(x=>x.id===id);if(!m){showList();return;}active=id;updateViewIntro();$('#listing').hidden=true;$('#reader').hidden=false;const sequence=activePath?learningPaths.find(p=>p.id===activePath)?.steps.map(id=>materials.find(m=>m.id===id))||chapters:chapters;const index=sequence.findIndex(x=>x.id===id);$('#reader').innerHTML=`<div class="article-header"><button class="text-button" id="back-list">← Kembali ke daftar materi</button><p class="eyebrow">${m.format==='article'?'Artikel':'Tutorial'} / ${m.basic?'BAB '+(index+1):'BLOG TEKNIS'}</p><h1 tabindex="-1">${m.title}</h1><p>${m.summary}</p><div class="product-tags">${badges(m)}</div>${authorByline(m.author)}<p class="meta"><time datetime="${escape(m.published)}">${formattedPublication(m.published)}</time> · Materi contoh, belum ditinjau teknis</p></div><div class="reading-layout"><article class="article-body"><p>${escape(m.bodyText || '')}</p><div class="callout">Gunakan materi ini untuk mengevaluasi pengalaman belajar. Instruksi commissioning, detail menu, dan kompatibilitas versi harus mengikuti dokumentasi resmi.</div><section id="tujuan"><h2>Tujuan belajar</h2><p>${m.goal}</p></section><section id="prasyarat"><h2>Prasyarat & versi</h2><ul><li>Lingkungan latihan atau simulasi yang disetujui instruktur.</li><li>Dasar penggunaan komputer dan pembacaan dokumentasi perangkat.</li><li>Versi TwinCAT, firmware, dan model perangkat: isi sesuai lingkungan latihan; kompatibilitas belum diverifikasi pada contoh ini.</li></ul></section><section id="langkah"><h2>Langkah pembelajaran</h2>${m.steps.map((s,i)=>`<h3>${i+1}. ${['Persiapkan informasi','Periksa konteks','Dokumentasikan hasil'][i]}</h3><p>${s}</p>`).join('')}<h3>Template catatan latihan</h3><button id="copy-note" class="text-button">Salin template catatan</button><pre id="note-code">Produk / model:
 Versi software / firmware:
 Tujuan:
 Hasil aktual:

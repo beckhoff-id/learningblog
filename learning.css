@@ -75,6 +75,13 @@ footer{display:block;background:#626a71;color:#fff;padding:24px 0}
 .preview-more{white-space:nowrap;font-weight:600;text-decoration:none}
 .preview-more:hover{text-decoration:underline}
 .card-footer{display:grid;gap:10px;margin-top:auto;padding-top:5px}
+.post-author{display:inline-flex;align-items:center;gap:8px;max-width:100%;width:fit-content;min-height:24px;color:#333;font:400 13px/1.4 var(--font-ui)}
+.author-name{min-width:0;overflow-wrap:anywhere}
+.author-avatar{position:relative;display:grid;place-items:center;flex:0 0 24px;width:24px;height:24px;border-radius:50%;overflow:hidden;background:#e4e6e9;font-size:10px;font-weight:600}
+.author-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+a.post-author{text-decoration:underline;text-underline-offset:3px}
+a.post-author:hover{color:var(--primary)}
+.article-header>.post-author{margin-top:10px}
 
 /* User-selected blog typography pairing; shared design system remains separate. */
 button,input,select,summary{font-family:var(--font-ui)}
