@@ -1,5 +1,6 @@
 const materials = JSON.parse(document.getElementById('material-data').textContent);
 const learningPaths=JSON.parse(document.getElementById('learning-path-data').textContent);
+const listing = JSON.parse(document.getElementById('listing-data').textContent);
 const viewHashes = {all:'', course:'#pembelajaran', tutorial:'#tutorial', article:'#artikel', cheatsheet:'#cheat-sheet'};
 const customerLabels={SI:'System Integrator (SI)',MM:'Machine Maker',EU:'End User (EU)'};
 function renderPaths(){
@@ -21,14 +22,15 @@ function productStyle(name) {
   return product ? '--tag-bg:'+product.background+';--tag-text:'+product.text+';--tag-border:'+product.border : '';
 }
 const monthYear = new Intl.DateTimeFormat('id-ID', {month:'long', year:'numeric', timeZone:'UTC'});
-function badges(m){return m.products.map(p=>`<span class="product-tag" style="${productStyle(p)}">${escape(p)}</span>`).join('');}
+function badges(m){return (m.category ?? m.products).map(p=>`<span class="product-tag" style="${productStyle(p)}">${escape(p)}</span>`).join('');}
+const thumbnailTiles = new Map([['motion', 5], ['benchmark', 3], ['hmi', 1], ['ipc', 0], ['connectivity', 2], ['plc', 1]]);
 // Blog-specific card composition; shared tokens and tag styles stay unchanged.
 function thumbnail(item, isPath) {
   if (item.thumbnail?.src) {
     const src = /^(?:https?:|data:|\/\/)/.test(item.thumbnail.src) ? item.thumbnail.src : item.thumbnail.src.replace(/^\//, '');
     return '<img class="card-thumbnail" src="'+escape(src)+'" alt="'+escape(item.thumbnail.alt || '')+'" width="640" height="360" loading="lazy" decoding="async">';
   }
-  const tile = isPath ? 4 : item.category === 'motion' ? 5 : item.category === 'benchmark' ? 3 : item.category === 'hmi' ? 1 : item.category === 'ipc' ? 0 : item.category === 'connectivity' ? 2 : item.category === 'plc' ? 1 : 4;
+  const tile = isPath ? 4 : (thumbnailTiles.get(item.section[0]) ?? 4);
   return '<div class="card-thumbnail thumbnail-sample" aria-hidden="true" style="--tile-x:'+((tile%3)*50)+'%;--tile-y:'+(Math.floor(tile/3)*100)+'%"></div>';
 }
 function renderCard(item, isPath = false) {
@@ -83,39 +85,37 @@ function renderMaterials(result, page, pageSize, prefix='') {
 function matchesSearch(item, text) {
   const query=searchQuery.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const searchableText=text.toLowerCase();
-  return (!selected.size||item.products.some(t=>selected.has(t))) &&
+  return (!selected.size||(item.category ?? item.products).some(t=>selected.has(t))) &&
     query.every(word=>searchableText.includes(word));
 }
 const materialSections = {
-  tutorial: [
-    { id: 'plc', title: 'TwinCAT PLC', category: 'plc' },
-    { id: 'hmi', title: 'TwinCAT HMI', category: 'hmi' },
-    { id: 'motion', title: 'TwinCAT Motion', category: 'motion' },
-    { id: 'connectivity', title: 'TwinCAT Connectivity', category: 'connectivity' }
-  ],
-  article: [
-    { id: 'latest', title: 'Tulisan terbaru' },
-    { id: 'benchmark', title: 'Benchmark', category: 'benchmark' },
-    { id: 'ipc', title: 'Troubleshooting IPC', category: 'ipc' }
-  ]
+  tutorial: listing.sections.tutorial,
+  article: [{ id: 'latest', title: 'Tulisan terbaru' }, ...listing.sections.article]
 };
 const sectionPages = new Map();
+
+function latestPosts(result, ids) {
+  if (searchQuery.trim()) return result;
+  const matches = new Map(result.map(post => [post.id, post]));
+  return ids.map(id => matches.get(id)).filter(Boolean);
+}
 
 function renderCategorizedMaterials(result, sections) {
   const area = $('#categorized-materials');
   if (area.dataset.view !== view) {
     area.dataset.view = view;
     area.innerHTML = sections.map(({ id, title }) => `
-      <section id="category-${id}" class="material-category" aria-labelledby="${id}-title">
-        <div class="section-title"><h2 id="${id}-title">${title}</h2><span id="${id}-result-count" role="status"></span></div>
-        <div id="${id}-cards" class="category-cards"></div>
-        <nav id="${id}-pagination" class="pagination" data-category="${id}" aria-label="Pagination ${title}"></nav>
-        <p id="${id}-no-results" class="empty" hidden>Tidak ada materi yang cocok di bagian ini.</p>
+      <section id="category-${id}" class="material-category" aria-labelledby="section-${id}-title">
+        <div class="section-title"><h2 id="section-${id}-title">${escape(title)}</h2><span id="section-${id}-result-count" role="status"></span></div>
+        <div id="section-${id}-cards" class="category-cards"></div>
+        <nav id="section-${id}-pagination" class="pagination" data-category="${id}" aria-label="Pagination ${escape(title)}"></nav>
+        <p id="section-${id}-no-results" class="empty" hidden>Tidak ada materi yang cocok di bagian ini.</p>
       </section>`).join('');
   }
-  for (const { id, category } of sections) {
-    const posts = category ? result.filter(item => item.category === category) : result;
-    const page = renderMaterials(posts, sectionPages.get(id) ?? 1, PAGE_SIZE, id + '-');
+  for (const { id, title } of sections) {
+    if (id === 'latest') $('#section-latest-title').textContent = searchQuery.trim() ? 'Hasil pencarian' : title;
+    const posts = id === 'latest' ? latestPosts(result, listing.latest.article) : result.filter(item => item.section.includes(id));
+    const page = renderMaterials(posts, sectionPages.get(id) ?? 1, PAGE_SIZE, 'section-' + id + '-');
     sectionPages.set(id, page);
   }
 }
@@ -136,17 +136,17 @@ function filter(reset = true) {
     sectionPages.clear();
   }
   const result = materials.filter(item => (view === 'all' || (view === 'cheatsheet' ? item.format === 'article' && item.cheatsheet : item.format === view)) &&
-    matchesSearch(item, [item.title, item.summary, item.keywords, ...item.products].join(' ')));
+    matchesSearch(item, [item.title, item.summary, item.keywords, ...item.category].join(' ')));
   if (sections) {
     renderCategorizedMaterials(result, sections);
     return;
   }
-  currentPage = renderMaterials(result, currentPage, PAGE_SIZE);
+  currentPage = renderMaterials(view === 'all' ? latestPosts(result, listing.latest.home) : result, currentPage, PAGE_SIZE);
   basicPage = renderMaterials(result.filter(item => item.basic), basicPage, PAGE_SIZE, 'basic-');
-  $('#list-title').textContent = view === 'cheatsheet' ? 'Cheat Sheet' : 'Post terbaru';
+  $('#list-title').textContent = view === 'cheatsheet' ? 'Cheat Sheet' : (searchQuery.trim() ? 'Hasil pencarian' : 'Post terbaru');
 }
 function showList(){active=null;$('#reader').hidden=true;$('#listing').hidden=false;filter();}
-function openMaterial(id){const m=materials.find(x=>x.id===id);if(!m){showList();return;}active=id;updateViewIntro();$('#listing').hidden=true;$('#reader').hidden=false;const sequence=activePath?learningPaths.find(p=>p.id===activePath)?.steps.map(id=>materials.find(m=>m.id===id))||chapters:chapters;const index=sequence.findIndex(x=>x.id===id);$('#reader').innerHTML=`<div class="article-header"><button class="text-button" id="back-list">← Kembali ke daftar materi</button><p class="eyebrow">${m.kind} / ${m.basic?'BAB '+(index+1):'BLOG TEKNIS'}</p><h1 tabindex="-1">${m.title}</h1><p>${m.summary}</p><div class="product-tags">${badges(m)}</div><p class="meta">${m.duration} · Materi contoh, belum ditinjau teknis</p></div><div class="reading-layout"><article class="article-body"><p>${escape(m.bodyText || '')}</p><div class="callout">Gunakan materi ini untuk mengevaluasi pengalaman belajar. Instruksi commissioning, detail menu, dan kompatibilitas versi harus mengikuti dokumentasi resmi.</div><section id="tujuan"><h2>Tujuan belajar</h2><p>${m.goal}</p></section><section id="prasyarat"><h2>Prasyarat & versi</h2><ul><li>Lingkungan latihan atau simulasi yang disetujui instruktur.</li><li>Dasar penggunaan komputer dan pembacaan dokumentasi perangkat.</li><li>Versi TwinCAT, firmware, dan model perangkat: isi sesuai lingkungan latihan; kompatibilitas belum diverifikasi pada contoh ini.</li></ul></section><section id="langkah"><h2>Langkah pembelajaran</h2>${m.steps.map((s,i)=>`<h3>${i+1}. ${['Persiapkan informasi','Periksa konteks','Dokumentasikan hasil'][i]}</h3><p>${s}</p>`).join('')}<h3>Template catatan latihan</h3><button id="copy-note" class="text-button">Salin template catatan</button><pre id="note-code">Produk / model:
+function openMaterial(id){const m=materials.find(x=>x.id===id);if(!m){showList();return;}active=id;updateViewIntro();$('#listing').hidden=true;$('#reader').hidden=false;const sequence=activePath?learningPaths.find(p=>p.id===activePath)?.steps.map(id=>materials.find(m=>m.id===id))||chapters:chapters;const index=sequence.findIndex(x=>x.id===id);$('#reader').innerHTML=`<div class="article-header"><button class="text-button" id="back-list">← Kembali ke daftar materi</button><p class="eyebrow">${m.format==='article'?'Artikel':'Tutorial'} / ${m.basic?'BAB '+(index+1):'BLOG TEKNIS'}</p><h1 tabindex="-1">${m.title}</h1><p>${m.summary}</p><div class="product-tags">${badges(m)}</div><p class="meta">${m.duration} · Materi contoh, belum ditinjau teknis</p></div><div class="reading-layout"><article class="article-body"><p>${escape(m.bodyText || '')}</p><div class="callout">Gunakan materi ini untuk mengevaluasi pengalaman belajar. Instruksi commissioning, detail menu, dan kompatibilitas versi harus mengikuti dokumentasi resmi.</div><section id="tujuan"><h2>Tujuan belajar</h2><p>${m.goal}</p></section><section id="prasyarat"><h2>Prasyarat & versi</h2><ul><li>Lingkungan latihan atau simulasi yang disetujui instruktur.</li><li>Dasar penggunaan komputer dan pembacaan dokumentasi perangkat.</li><li>Versi TwinCAT, firmware, dan model perangkat: isi sesuai lingkungan latihan; kompatibilitas belum diverifikasi pada contoh ini.</li></ul></section><section id="langkah"><h2>Langkah pembelajaran</h2>${m.steps.map((s,i)=>`<h3>${i+1}. ${['Persiapkan informasi','Periksa konteks','Dokumentasikan hasil'][i]}</h3><p>${s}</p>`).join('')}<h3>Template catatan latihan</h3><button id="copy-note" class="text-button">Salin template catatan</button><pre id="note-code">Produk / model:
 Versi software / firmware:
 Tujuan:
 Hasil aktual:
