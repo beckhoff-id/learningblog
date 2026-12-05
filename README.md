@@ -13,6 +13,14 @@ Beckhoff ID Blog adalah blog teknis berbahasa Indonesia dari Beckhoff Automation
 
 Materi yang tersedia saat ini merupakan contoh dan masih memerlukan tinjauan teknis.
 
+## Content and publishing
+
+The public `main` branch contains the Astro source. Editors keep Markdown, product definitions, and learning paths in the private `learningblog-cms` repository. Images and approved standalone tools come from `learningblog-asset`.
+
+For local UI development, run `node scripts/stage-content.mjs <cms-checkout> <asset-checkout>` in a fresh UI checkout, then run `npm ci` and `npm run dev`. Staged content is ignored by Git. The staging command refuses to overwrite existing materializations.
+
+The desktop CMS can build a reviewed CMS commit on a publisher's Windows workstation. It uploads the generated static site to `pages-output`, then updates the artifact revision on `main`. GitHub Actions deploys that exact revision to Pages. Only the deployable output enters the output branch.
+
 ## Dokumentasi dan dukungan
 
 - [Beckhoff Information System — dokumentasi resmi](https://infosys.beckhoff.com/)

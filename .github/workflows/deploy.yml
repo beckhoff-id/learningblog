@@ -11,13 +11,31 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  build:
+  package:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: withastro/action@v6
+        with:
+          persist-credentials: false
+      - name: Read approved output revision
+        id: artifact
+        shell: bash
+        run: |
+          revision="$(cat pages-artifact.txt)"
+          [[ "$revision" =~ ^[a-f0-9]{40}$ ]]
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.artifact.outputs.revision }}
+          path: approved-site
+          persist-credentials: false
+      - name: Check the static output
+        run: test -f approved-site/index.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: approved-site
   deploy:
-    needs: build
+    needs: package
     runs-on: ubuntu-latest
     environment:
       name: github-pages

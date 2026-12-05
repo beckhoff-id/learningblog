@@ -5,3 +5,10 @@ dist/
 .env
 .env.*
 !.env.example
+
+# Materialized locally from the private CMS and asset repositories.
+src/content/
+src/data/learning-paths.json
+src/data/products.md
+public/media/
+public/tools/
