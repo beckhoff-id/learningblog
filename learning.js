@@ -3,13 +3,6 @@ const learningPaths=JSON.parse(document.getElementById('learning-path-data').tex
 const listing = JSON.parse(document.getElementById('listing-data').textContent);
 const viewHashes = {all:'', course:'#pembelajaran', tutorial:'#tutorial', article:'#artikel', cheatsheet:'#cheat-sheet'};
 const customerLabels={SI:'System Integrator (SI)',MM:'Machine Maker',EU:'End User (EU)'};
-function renderPaths(){
-  const result=learningPaths.filter(p=>matchesSearch(
-    p,
-    [p.title,p.summary,p.outcome,p.roleLabel,customerLabels[p.customer],...p.products].join(' ')
-  ));
-  $('#list-title').textContent='Modul pembelajaran profesional';
-  $('#result-count').textContent=result.length+' paket';$('#cards').innerHTML=result.map(p=>renderCard(p, true)).join('');schedulePreviews();$('#pagination').hidden=true;$('#no-results').hidden=!!result.length;$('#no-results').textContent=view==='course'?'Tidak ada paket yang cocok. Coba nama peran lain atau kurangi filter produk.':'Tidak ada materi yang cocok. Coba istilah lain atau kurangi filter produk.';}
 function openPath(id){const p=learningPaths.find(p=>p.id===id);if(!p)return showList();active='path/'+id;updateViewIntro();$('#listing').hidden=true;$('#reader').hidden=false;$('#reader').innerHTML=`<div class="article-header"><button id="back-paths" class="text-button">← Semua paket pembelajaran</button><p class="eyebrow">${customerLabels[p.customer]} / ${p.roleLabel}</p><h1>${p.title}</h1><p>${p.summary}</p><div class="product-tags">${badges(p)}</div></div><div class="callout"><strong>Hasil belajar</strong><p>${p.outcome}</p><p>Prasyarat: dasar penggunaan komputer dan lingkungan latihan. Paket contoh ini belum ditinjau teknis.</p></div><h2>Urutan belajar · ${p.steps.length} langkah</h2><ol class="path-steps">${p.steps.map((id,i)=>{const m=materials.find(m=>m.id===id);return `<li><div><span class="meta">Langkah ${i+1} · ${m.duration} ${completed.has(id)?'· Selesai':''}</span><h3>${m.title}</h3><p>${m.goal}</p></div><button data-path-lesson="${id}" data-parent-path="${p.id}">${completed.has(id)?'Baca ulang':'Mulai langkah'} →</button></li>`;}).join('')}</ol>`;}
 let activePath=null;
 const chapters=materials.filter(x=>x.basic), selected=new Set();const PAGE_SIZE=6;let currentPage=1,basicPage=1;let searchQuery='';let view='all',active=null;let completed=new Set();try{completed=new Set(JSON.parse(localStorage.getItem('beckhoff-learning-completed')||'[]'));}catch{}
@@ -77,8 +70,18 @@ function updateViewIntro() {
   introTitle.textContent = title;
   introDescription.textContent = description;
 }
-function renderMaterials(result, page, pageSize, prefix='') {
-  const pageCount=Math.max(1,Math.ceil(result.length/pageSize));page=Math.min(page,pageCount);const start=(page-1)*pageSize;$('#'+prefix+'cards').innerHTML=result.slice(start,start+pageSize).map(m=>renderCard(m)).join('');$('#'+prefix+'result-count').textContent=result.length?`${start+1}–${Math.min(start+pageSize,result.length)} dari ${result.length} materi`:'0 materi';$('#'+prefix+'pagination').hidden=!result.length;$('#'+prefix+'pagination').innerHTML=`<button data-page="${page-1}" aria-label="Halaman sebelumnya" ${page===1?'disabled':''}>←</button>${Array.from({length:pageCount},(_,i)=>`<button data-page="${i+1}" ${i+1===page?'aria-current="page"':''} aria-label="Halaman ${i+1}">${i+1}</button>`).join('')}<button data-page="${page+1}" aria-label="Halaman berikutnya" ${page===pageCount?'disabled':''}>→</button>`;$('#'+prefix+'no-results').hidden=!!result.length;
+function renderMaterials(result, page, pageSize, prefix='', isPath=false) {
+  const pageCount = Math.max(1, Math.ceil(result.length / pageSize));
+  page = Math.min(page, pageCount);
+  const start = (page - 1) * pageSize;
+  const end = Math.min(start + pageSize, result.length);
+  const itemLabel = isPath ? 'modul' : 'materi';
+  $('#'+prefix+'cards').innerHTML = result.slice(start, end).map(item => renderCard(item, isPath)).join('');
+  $('#'+prefix+'result-count').textContent = result.length ? `${start+1}–${end} dari ${result.length} ${itemLabel}` : `0 ${itemLabel}`;
+  const pagination = $('#'+prefix+'pagination');
+  pagination.hidden = !result.length || (isPath && pageCount === 1);
+  pagination.innerHTML = `<button data-page="${page-1}" aria-label="Halaman sebelumnya" ${page===1?'disabled':''}>←</button>${Array.from({length:pageCount},(_,i)=>`<button data-page="${i+1}" ${i+1===page?'aria-current="page"':''} aria-label="Halaman ${i+1}">${i+1}</button>`).join('')}<button data-page="${page+1}" aria-label="Halaman berikutnya" ${page===pageCount?'disabled':''}>→</button>`;
+  $('#'+prefix+'no-results').hidden = !!result.length;
   schedulePreviews();
   return page;
 }
@@ -89,6 +92,7 @@ function matchesSearch(item, text) {
     query.every(word=>searchableText.includes(word));
 }
 const materialSections = {
+  course: listing.sections.course,
   tutorial: listing.sections.tutorial,
   article: [{ id: 'latest', title: 'Tulisan terbaru' }, ...listing.sections.article]
 };
@@ -100,7 +104,7 @@ function latestPosts(result, ids) {
   return ids.map(id => matches.get(id)).filter(Boolean);
 }
 
-function renderCategorizedMaterials(result, sections) {
+function renderCategorizedMaterials(result, sections, isPath=false) {
   const area = $('#categorized-materials');
   if (area.dataset.view !== view) {
     area.dataset.view = view;
@@ -109,13 +113,13 @@ function renderCategorizedMaterials(result, sections) {
         <div class="section-title"><h2 id="section-${id}-title">${escape(title)}</h2><span id="section-${id}-result-count" role="status"></span></div>
         <div id="section-${id}-cards" class="category-cards"></div>
         <nav id="section-${id}-pagination" class="pagination" data-category="${id}" aria-label="Pagination ${escape(title)}"></nav>
-        <p id="section-${id}-no-results" class="empty" hidden>Tidak ada materi yang cocok di bagian ini.</p>
+        <p id="section-${id}-no-results" class="empty" hidden>Tidak ada ${isPath ? 'modul' : 'materi'} yang cocok di bagian ini.</p>
       </section>`).join('');
   }
   for (const { id, title } of sections) {
     if (id === 'latest') $('#section-latest-title').textContent = searchQuery.trim() ? 'Hasil pencarian' : title;
     const posts = id === 'latest' ? latestPosts(result, listing.latest.article) : result.filter(item => item.section.includes(id));
-    const page = renderMaterials(posts, sectionPages.get(id) ?? 1, PAGE_SIZE, 'section-' + id + '-');
+    const page = renderMaterials(posts, sectionPages.get(id) ?? 1, PAGE_SIZE, 'section-' + id + '-', isPath);
     sectionPages.set(id, page);
   }
 }
@@ -126,14 +130,16 @@ function filter(reset = true) {
   $('#primary-materials').hidden = Boolean(sections);
   $('#categorized-materials').hidden = !sections;
   $('#basic-materials').hidden = view !== 'all';
-  if (view === 'course') {
-    renderPaths();
-    return;
-  }
   if (reset) {
     currentPage = 1;
     basicPage = 1;
     sectionPages.clear();
+  }
+  if (view === 'course') {
+    const paths = learningPaths.filter(path => matchesSearch(path,
+      [path.title, path.summary, path.outcome, path.roleLabel, customerLabels[path.customer], ...path.products].join(' ')));
+    renderCategorizedMaterials(paths, sections, true);
+    return;
   }
   const result = materials.filter(item => (view === 'all' || (view === 'cheatsheet' ? item.format === 'article' && item.cheatsheet : item.format === view)) &&
     matchesSearch(item, [item.title, item.summary, item.keywords, ...item.category].join(' ')));
