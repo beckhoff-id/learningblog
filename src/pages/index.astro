@@ -3,6 +3,21 @@ import { getCollection, getEntry } from 'astro:content';
 import { z } from 'astro/zod';
 import learningPaths from '../data/learning-paths.json';
 import listingData from '../data/listing.json';
+import authorData from '../data/authors.json';
+const authorProfiles = new Map(Object.entries(z.record(
+  z.string().regex(/^[a-z0-9][a-z0-9-]{0,79}$/),
+  z.object({
+    name: z.string().trim().min(1),
+    url: z.url({ protocol: /^https$/ }).refine(url => /^https:\/\//i.test(url)).optional(),
+    avatar: z.string().regex(/^media\/[a-f0-9]{64}\.(png|jpg|webp)$/).optional(),
+  }),
+).parse(authorData)));
+function resolveAuthor(id: string, postId: string) {
+  if (id === 'unattributed') return undefined;
+  const profile = authorProfiles.get(id);
+  if (!profile) throw new Error('Unknown authorId ' + id + ' for ' + postId + '; define it in authors.json');
+  return profile;
+}
 const sectionList = z.array(z.object({
   id: z.string().regex(/^[a-z0-9][a-z0-9-]*$/).refine(id => id !== 'latest'),
   title: z.string().trim().min(1),
@@ -18,6 +33,7 @@ const productDefinitions = settings.data.products;
 const productNames = new Set(productDefinitions.map(product => product.name));
 const materials = (await Promise.all([getCollection('tutorials'), getCollection('articles')])).flat().map(entry => ({
   ...entry.data,
+  author: resolveAuthor(entry.data.authorId, entry.data.id),
   bodyText: (entry.body ?? '').replace(/```[\s\S]*?```/g, ' ').replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/<[^>]+>/g, ' ')
     .replace(/^\s{0,3}#{1,6}\s+.*$/gm, ' ').replace(/^\s*(?:[-*+>] |\d+\. )/gm, '')

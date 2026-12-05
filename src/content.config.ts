@@ -8,11 +8,7 @@ const postSchema = z.object({
     basic: z.boolean().default(false),
     cheatsheet: z.boolean().default(false),
     thumbnail: z.object({ src: z.string(), alt: z.string() }).optional(),
-    author: z.object({
-      name: z.string().trim().min(1),
-      url: z.url({ protocol: /^https$/ }).refine(url => /^https:\/\//i.test(url)).optional(),
-      avatar: z.string().regex(/^media\/[a-f0-9]{64}\.(png|jpg|webp)$/).optional(),
-    }).optional(),
+    authorId: z.string().regex(/^[a-z0-9][a-z0-9-]{0,79}$/),
     category: z.array(z.string().min(1)).min(1).refine(items => new Set(items).size === items.length),
     section: z.array(z.string().regex(/^[a-z0-9][a-z0-9-]*$/)).default([])
       .refine(items => new Set(items).size === items.length),
@@ -35,6 +31,8 @@ function posts(folder: string, format: 'tutorial' | 'article') {
       message: 'Only articles can be bookmarked as Cheat Sheet',
     }).refine(post => format !== 'tutorial' || post.section.length > 0, {
       message: 'Tutorials must appear in at least one tutorial section',
+    }).refine(post => post.authorId === 'unattributed' || post.published.length === 10, {
+      message: 'Attributed posts need a full publication date (YYYY-MM-DD)',
     }),
   });
 }

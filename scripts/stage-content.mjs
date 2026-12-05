@@ -37,15 +37,24 @@ function checkDisplayedText(post) {
   }
 }
 
-for (const collection of ['tutorials', 'articles']) {
-  for (const name of (await readdir(join(published, collection))).sort()) {
+const postIds = new Set();
+for (const year of await readdir(published, { withFileTypes: true })) {
+  if (year.name === 'data') continue;
+  if (!year.isDirectory() || !/^\d{4}$/.test(year.name)) throw new Error('Expected a publication year folder: ' + year.name);
+  for (const name of (await readdir(join(published, year.name))).sort()) {
     if (!/^[a-z0-9][a-z0-9-]*\.md$/.test(name)) throw new Error('Unexpected entry: ' + name);
-    const bytes = await regularFile(join(published, collection, name));
+    const bytes = await regularFile(join(published, year.name, name));
     let text = bytes.toString('utf8');
     const header = text.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
     if (!header) throw new Error('Missing post metadata: ' + name);
     let post = JSON.parse(header[1]);
     if (post.id + '.md' !== name) throw new Error('Post ID must match filename: ' + name);
+    if (postIds.has(post.id)) throw new Error('Duplicate post ID: ' + post.id);
+    postIds.add(post.id);
+    if (typeof post.published !== 'string' || post.published.slice(0, 4) !== year.name)
+      throw new Error('Publication date does not match folder ' + year.name + ': ' + name);
+    const collection = post.format === 'article' ? 'articles' : post.format === 'tutorial' ? 'tutorials' : null;
+    if (!collection) throw new Error('Expected article or tutorial format: ' + name);
     if (Array.isArray(post.products) && !Array.isArray(post.category)) {
       // Older review branches still store product tags under products.
       const { category, products, kind, ...rest } = post;
@@ -57,7 +66,7 @@ for (const collection of ['tutorials', 'articles']) {
     await place('src/content/' + collection + '/' + name, text);
   }
 }
-for (const filename of ['products.md', 'learning-paths.json', 'listing.json']) {
+for (const filename of ['products.md', 'learning-paths.json', 'listing.json', 'authors.json']) {
   const bytes = await regularFile(join(published, 'data', filename));
   if (filename.endsWith('.json')) readReferences(bytes.toString('utf8'));
   await place('src/data/' + filename, bytes);
