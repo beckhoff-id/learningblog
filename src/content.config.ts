@@ -8,6 +8,11 @@ const postSchema = z.object({
     basic: z.boolean().default(false),
     cheatsheet: z.boolean().default(false),
     thumbnail: z.object({ src: z.string(), alt: z.string() }).optional(),
+    author: z.object({
+      name: z.string().trim().min(1),
+      url: z.url({ protocol: /^https$/ }).refine(url => /^https:\/\//i.test(url)).optional(),
+      avatar: z.string().regex(/^media\/[a-f0-9]{64}\.(png|jpg|webp)$/).optional(),
+    }).optional(),
     category: z.array(z.string().min(1)).min(1).refine(items => new Set(items).size === items.length),
     section: z.array(z.string().regex(/^[a-z0-9][a-z0-9-]*$/)).default([])
       .refine(items => new Set(items).size === items.length),
