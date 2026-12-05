@@ -1,0 +1,21 @@
+/* Beckhoff Badge. Values from supplied DESIGN.md; no legacy dependencies. */
+.beckhoff-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border-radius: 2px;
+  font-family: var(--font-ui, 'IBM Plex Sans', Arial, sans-serif);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+.beckhoff-badge--tag { height: 24px; padding: 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .025em; }
+.beckhoff-badge--count { height: 20px; min-width: 20px; padding: 0 6px; font-size: 11px; }
+.beckhoff-badge--neutral { background: var(--beckhoff-badge-surface, #F2F3F3); color: var(--beckhoff-badge-foreground, #1C1C1C); border: 1px solid var(--beckhoff-badge-border, #D7DADE); }
+.beckhoff-badge--primary { background: var(--beckhoff-badge-primary, #E2001A); color: var(--beckhoff-badge-primary-foreground, #FFFFFF); }
+.beckhoff-badge--dark { background: var(--beckhoff-badge-dark, #2A2A2A); color: var(--beckhoff-badge-dark-foreground, #FFFFFF); }
+.beckhoff-badge--success { background: var(--beckhoff-badge-success, #3A7D44); color: var(--beckhoff-badge-success-foreground, #FFFFFF); }
+.beckhoff-badge--warning { background: var(--beckhoff-badge-warning, #C98A00); color: var(--beckhoff-badge-warning-foreground, #1C1C1C); }
+.beckhoff-badge--info { background: var(--beckhoff-badge-info, #2F6690); color: var(--beckhoff-badge-info-foreground, #FFFFFF); }
+.beckhoff-badge--outline { background: var(--beckhoff-badge-background, #FFFFFF); color: var(--beckhoff-badge-primary, #E2001A); border: 1px solid var(--beckhoff-badge-primary, #E2001A); }
