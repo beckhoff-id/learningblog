@@ -86,8 +86,14 @@ a.post-author:hover{color:var(--primary)}
 /* User-selected blog typography pairing; shared design system remains separate. */
 button,input,select,summary{font-family:var(--font-ui)}
 .article-body,.article-header>p:not(.eyebrow):not(.meta){font-family:var(--font-content)}
-.article-body :is(h2,h3,h4,h5,h6,button,input,select,summary,label){font-family:var(--font-ui)}
+.article-body :is(h1,h2,h3,h4,h5,h6,button,input,select,summary,label){font-family:var(--font-ui)}
 .article-body :is(pre,code,kbd,samp){font-family:ui-monospace,Consolas,monospace}
+.article-body :is(h1,h2,h3){scroll-margin-top:20px}
+.post-body img{max-width:100%;height:auto}
+.post-body pre,.post-body table{max-width:100%;overflow-x:auto}
+.post-body pre{background:var(--surface);padding:15px}
+.post-body table{display:block;border-collapse:collapse}
+.post-body :is(th,td){border:1px solid var(--border);padding:10px;text-align:left}
 
 /* Compact home intro after removing hero actions and illustration. */
 .intro-search.is-home .intro-layout{padding-top:10px}

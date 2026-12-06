@@ -8,6 +8,8 @@ dist/
 
 # Materialized locally from the private CMS and asset repositories.
 src/content/
+src/data/articles.json
+src/data/tutorials.json
 src/data/learning-paths.json
 src/data/listing.json
 src/data/authors.json

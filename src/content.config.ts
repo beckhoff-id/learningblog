@@ -1,5 +1,5 @@
 import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 const postSchema = z.object({
@@ -14,17 +14,15 @@ const postSchema = z.object({
       .refine(items => new Set(items).size === items.length),
     title: z.string(),
     summary: z.string(),
+    body: z.string(),
     published: z.union([z.iso.date(), z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/)]),
     level: z.string(),
     keywords: z.string(),
-    goal: z.string(),
-    steps: z.array(z.string()),
-    result: z.string(),
   });
 
 function posts(folder: string, format: 'tutorial' | 'article') {
   return defineCollection({
-    loader: glob({ pattern: '**/*.md', base: './src/content/' + folder }),
+    loader: file('./src/data/' + folder + '.json'),
     schema: postSchema.refine(post => post.format === format, {
       message: 'Post format must match its collection folder',
     }).refine(post => !post.cheatsheet || format === 'article', {

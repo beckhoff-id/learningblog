@@ -1,6 +1,7 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
 import { z } from 'astro/zod';
+import MarkdownIt from 'markdown-it';
 import learningPaths from '../data/learning-paths.json';
 import listingData from '../data/listing.json';
 import authorData from '../data/authors.json';
@@ -31,10 +32,12 @@ const settings = await getEntry('productSettings', 'products');
 if (!settings) throw new Error('Missing src/data/products.md');
 const productDefinitions = settings.data.products;
 const productNames = new Set(productDefinitions.map(product => product.name));
-const materials = (await Promise.all([getCollection('tutorials'), getCollection('articles')])).flat().map(entry => ({
-  ...entry.data,
-  author: resolveAuthor(entry.data.authorId, entry.data.id),
-  bodyText: (entry.body ?? '').replace(/```[\s\S]*?```/g, ' ').replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+const markdown = new MarkdownIt({ html: false });
+const materials = (await Promise.all([getCollection('tutorials'), getCollection('articles')])).flat().map(({ data: { body, ...data } }) => ({
+  ...data,
+  author: resolveAuthor(data.authorId, data.id),
+  bodyHtml: markdown.render(body),
+  bodyText: body.replace(/```[\s\S]*?```/g, ' ').replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/<[^>]+>/g, ' ')
     .replace(/^\s{0,3}#{1,6}\s+.*$/gm, ' ').replace(/^\s*(?:[-*+>] |\d+\. )/gm, '')
     .replace(/[*_`~]/g, '').replace(/\s+/g, ' ').trim(),

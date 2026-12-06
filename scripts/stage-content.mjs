@@ -31,20 +31,21 @@ function readReferences(text) {
 }
 function checkDisplayedText(post) {
   // The existing reader interpolates these text fields into fixed HTML templates.
-  for (const value of [post.title, post.summary, post.goal, post.result, ...post.steps]) {
+  for (const value of [post.title, post.summary]) {
     if (typeof value !== 'string' || /[<>]/.test(value))
       throw new Error('Use plain text in the reader metadata for ' + post.id);
   }
 }
 
 const postIds = new Set();
+const stagedPosts = { articles: [], tutorials: [] };
 for (const year of await readdir(published, { withFileTypes: true })) {
   if (year.name === 'data') continue;
   if (!year.isDirectory() || !/^\d{4}$/.test(year.name)) throw new Error('Expected a publication year folder: ' + year.name);
   for (const name of (await readdir(join(published, year.name))).sort()) {
     if (!/^[a-z0-9][a-z0-9-]*\.md$/.test(name)) throw new Error('Unexpected entry: ' + name);
     const bytes = await regularFile(join(published, year.name, name));
-    let text = bytes.toString('utf8');
+    const text = bytes.toString('utf8');
     const header = text.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
     if (!header) throw new Error('Missing post metadata: ' + name);
     let post = JSON.parse(header[1]);
@@ -59,12 +60,14 @@ for (const year of await readdir(published, { withFileTypes: true })) {
       // Older review branches still store product tags under products.
       const { category, products, kind, ...rest } = post;
       post = { ...rest, category: products, section: category && category !== 'editorial' ? [category] : [] };
-      text = '---\n' + JSON.stringify(post) + '\n---\n' + text.slice(header[0].length);
     }
     checkDisplayedText(post);
     readReferences(text);
-    await place('src/content/' + collection + '/' + name, text);
+    stagedPosts[collection].push({ ...post, body: text.slice(header[0].length) });
   }
+}
+for (const [collection, posts] of Object.entries(stagedPosts)) {
+  await place('src/data/' + collection + '.json', JSON.stringify(posts));
 }
 for (const filename of ['products.md', 'learning-paths.json', 'listing.json', 'authors.json']) {
   const bytes = await regularFile(join(published, 'data', filename));

@@ -3,7 +3,7 @@ const learningPaths=JSON.parse(document.getElementById('learning-path-data').tex
 const listing = JSON.parse(document.getElementById('listing-data').textContent);
 const viewHashes = {all:'', course:'#pembelajaran', tutorial:'#tutorial', article:'#artikel', cheatsheet:'#cheat-sheet'};
 const customerLabels={SI:'System Integrator (SI)',MM:'Machine Maker',EU:'End User (EU)'};
-function openPath(id){const p=learningPaths.find(p=>p.id===id);if(!p)return showList();active='path/'+id;updateViewIntro();$('#listing').hidden=true;$('#reader').hidden=false;$('#reader').innerHTML=`<div class="article-header"><button id="back-paths" class="text-button">← Semua paket pembelajaran</button><p class="eyebrow">${customerLabels[p.customer]} / ${p.roleLabel}</p><h1>${p.title}</h1><p>${p.summary}</p><div class="product-tags">${badges(p)}</div></div><div class="callout"><strong>Hasil belajar</strong><p>${p.outcome}</p><p>Prasyarat: dasar penggunaan komputer dan lingkungan latihan. Paket contoh ini belum ditinjau teknis.</p></div><h2>Urutan belajar · ${p.steps.length} langkah</h2><ol class="path-steps">${p.steps.map((id,i)=>{const m=materials.find(m=>m.id===id);return `<li><div><span class="meta">Langkah ${i+1}${completed.has(id)?' · Selesai':''}</span><h3>${m.title}</h3><p>${m.goal}</p></div><button data-path-lesson="${id}" data-parent-path="${p.id}">${completed.has(id)?'Baca ulang':'Mulai langkah'} →</button></li>`;}).join('')}</ol>`;}
+function openPath(id){const p=learningPaths.find(p=>p.id===id);if(!p)return showList();active='path/'+id;updateViewIntro();$('#listing').hidden=true;$('#reader').hidden=false;$('#reader').innerHTML=`<div class="article-header"><button id="back-paths" class="text-button">← Semua paket pembelajaran</button><p class="eyebrow">${customerLabels[p.customer]} / ${p.roleLabel}</p><h1>${p.title}</h1><p>${p.summary}</p><div class="product-tags">${badges(p)}</div></div><div class="callout"><strong>Hasil belajar</strong><p>${p.outcome}</p><p>Prasyarat: dasar penggunaan komputer dan lingkungan latihan. Paket contoh ini belum ditinjau teknis.</p></div><h2>Urutan belajar · ${p.steps.length} langkah</h2><ol class="path-steps">${p.steps.map((id,i)=>{const m=materials.find(m=>m.id===id);return `<li><div><span class="meta">Langkah ${i+1}${completed.has(id)?' · Selesai':''}</span><h3>${m.title}</h3><p>${escape(m.summary)}</p></div><button data-path-lesson="${id}" data-parent-path="${p.id}">${completed.has(id)?'Baca ulang':'Mulai langkah'} →</button></li>`;}).join('')}</ol>`;}
 let activePath=null;
 const chapters=materials.filter(x=>x.basic), selected=new Set();const PAGE_SIZE=6;let currentPage=1,basicPage=1;let searchQuery='';let view='all',active=null;let completed=new Set();try{completed=new Set(JSON.parse(localStorage.getItem('beckhoff-learning-completed')||'[]'));}catch{}
 const $=s=>document.querySelector(s),escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -169,12 +169,71 @@ function filter(reset = true) {
   $('#list-title').textContent = view === 'cheatsheet' ? 'Cheat Sheet' : (searchQuery.trim() ? 'Hasil pencarian' : 'Post terbaru');
 }
 function showList(){active=null;$('#reader').hidden=true;$('#listing').hidden=false;filter();}
-function openMaterial(id){const m=materials.find(x=>x.id===id);if(!m){showList();return;}active=id;updateViewIntro();$('#listing').hidden=true;$('#reader').hidden=false;const sequence=activePath?learningPaths.find(p=>p.id===activePath)?.steps.map(id=>materials.find(m=>m.id===id))||chapters:chapters;const index=sequence.findIndex(x=>x.id===id);$('#reader').innerHTML=`<div class="article-header"><button class="text-button" id="back-list">← Kembali ke daftar materi</button><p class="eyebrow">${m.format==='article'?'Artikel':'Tutorial'} / ${m.basic?'BAB '+(index+1):'BLOG TEKNIS'}</p><h1 tabindex="-1">${m.title}</h1><p>${m.summary}</p><div class="product-tags">${badges(m)}</div>${authorByline(m.author)}<p class="meta"><time datetime="${escape(m.published)}">${formattedPublication(m.published)}</time> · Materi contoh, belum ditinjau teknis</p></div><div class="reading-layout"><article class="article-body"><p>${escape(m.bodyText || '')}</p><div class="callout">Gunakan materi ini untuk mengevaluasi pengalaman belajar. Instruksi commissioning, detail menu, dan kompatibilitas versi harus mengikuti dokumentasi resmi.</div><section id="tujuan"><h2>Tujuan belajar</h2><p>${m.goal}</p></section><section id="prasyarat"><h2>Prasyarat & versi</h2><ul><li>Lingkungan latihan atau simulasi yang disetujui instruktur.</li><li>Dasar penggunaan komputer dan pembacaan dokumentasi perangkat.</li><li>Versi TwinCAT, firmware, dan model perangkat: isi sesuai lingkungan latihan; kompatibilitas belum diverifikasi pada contoh ini.</li></ul></section><section id="langkah"><h2>Langkah pembelajaran</h2>${m.steps.map((s,i)=>`<h3>${i+1}. ${['Persiapkan informasi','Periksa konteks','Dokumentasikan hasil'][i]}</h3><p>${s}</p>`).join('')}<h3>Template catatan latihan</h3><button id="copy-note" class="text-button">Salin template catatan</button><pre id="note-code">Produk / model:
+function buildArticleToc() {
+  const toc = $('#reader .toc');
+  const anchors = new Map();
+  const used = new Set();
+  for (const heading of $('#reader .article-body').querySelectorAll('h1,h2,h3')) {
+    const slug = heading.textContent.trim().normalize('NFKD').toLowerCase()
+      .replace(/\p{Mark}/gu, '').replace(/[^\p{Letter}\p{Number}]+/gu, '-').replace(/^-|-$/g, '') || 'bagian';
+    let target = slug;
+    for (let suffix = 1; used.has(target); suffix++) target = slug + '-' + suffix;
+    used.add(target);
+    heading.id = 'post-heading-' + target;
+    anchors.set(target, heading.id);
+    const link = document.createElement('a');
+    link.href = '#' + heading.id;
+    link.dataset.section = heading.id;
+    link.textContent = heading.textContent;
+    toc.append(link);
+  }
+  for (const link of $('#reader .post-body').querySelectorAll('a[href^="#"]')) {
+    try {
+      const target = anchors.get(decodeURIComponent(link.getAttribute('href').slice(1)));
+      if (target) { link.href = '#' + target; link.dataset.section = target; }
+    } catch { /* Keep malformed anchors as written. */ }
+  }
+}
+function openMaterial(id) {
+  const m = materials.find(item => item.id === id);
+  if (!m) { showList(); return; }
+  active = id;
+  updateViewIntro();
+  $('#listing').hidden = true;
+  $('#reader').hidden = false;
+  const sequence = activePath ? learningPaths.find(p => p.id === activePath)?.steps.map(id => materials.find(m => m.id === id)) || chapters : chapters;
+  const index = sequence.findIndex(item => item.id === id);
+  $('#reader').innerHTML = `
+    <div class="article-header">
+      <button class="text-button" id="back-list">← Kembali ke daftar materi</button>
+      <p class="eyebrow">${m.format === 'article' ? 'Artikel' : 'Tutorial'} / ${m.basic ? 'BAB ' + (index + 1) : 'BLOG TEKNIS'}</p>
+      <h1 tabindex="-1">${escape(m.title)}</h1><p>${escape(m.summary)}</p>
+      <div class="product-tags">${badges(m)}</div>${authorByline(m.author)}
+      <p class="meta"><time datetime="${escape(m.published)}">${formattedPublication(m.published)}</time> · Materi contoh, belum ditinjau teknis</p>
+    </div>
+    <div class="reading-layout">
+      <article class="article-body">
+        <div class="post-body">${m.bodyHtml}</div>
+        <div class="callout">Gunakan materi ini untuk mengevaluasi pengalaman belajar. Instruksi commissioning, detail menu, dan kompatibilitas versi harus mengikuti dokumentasi resmi.</div>
+        <section><h2>Prasyarat &amp; versi</h2><ul><li>Lingkungan latihan atau simulasi yang disetujui instruktur.</li><li>Dasar penggunaan komputer dan pembacaan dokumentasi perangkat.</li><li>Versi TwinCAT, firmware, dan model perangkat: isi sesuai lingkungan latihan; kompatibilitas belum diverifikasi pada contoh ini.</li></ul></section>
+        <section><h2>Catatan latihan</h2><button id="copy-note" class="text-button">Salin template catatan</button><pre id="note-code">Produk / model:
 Versi software / firmware:
 Tujuan:
 Hasil aktual:
 Pesan dan kode error:
-Pemeriksaan yang dilakukan:</pre><p id="copy-status" class="hint" role="status"></p></section><section id="hasil"><h2>Hasil yang diharapkan</h2><p>${m.result}</p><label class="complete"><input id="mark-complete" type="checkbox" ${completed.has(id)?'checked':''}>Saya sudah menyelesaikan materi ini</label></section><section id="bantuan"><h2>Jika hasilnya berbeda</h2><details><summary>Informasi apa yang perlu diperiksa ulang?</summary><p>Pastikan identitas produk, versi, pesan error lengkap, dan kondisi pemicu sudah tercatat. Pisahkan pengamatan dari dugaan, lalu cocokkan dengan dokumentasi resmi.</p></details><a href="https://infosys.beckhoff.com/" target="_blank" rel="noopener noreferrer">Buka Beckhoff Information System →</a></section><div class="article-nav">${activePath?`<button class="outline" data-path="${activePath}">← Kembali ke paket</button>`:""}${index>=0?`<button class="outline" data-open="${sequence[Math.max(0,index-1)].id}" ${index===0?'disabled':''}>← Bab sebelumnya</button><button data-open="${sequence[Math.min(sequence.length-1,index+1)].id}" ${index===sequence.length-1?'disabled':''}>Bab berikutnya →</button>`:'<button id="more-materials">Kembali jelajahi materi →</button>'}</div></article><aside class="toc" aria-label="Daftar isi artikel"><strong>Di halaman ini</strong>${[['tujuan','Tujuan belajar'],['prasyarat','Prasyarat & versi'],['langkah','Langkah pembelajaran'],['hasil','Hasil yang diharapkan'],['bantuan','Jika hasilnya berbeda']].map(([id,name])=>`<a href="#${id}" data-section="${id}">${name}</a>`).join('')}</aside></div>`;$('#reader h1').focus({preventScroll:true});}
+Pemeriksaan yang dilakukan:</pre><p id="copy-status" class="hint" role="status"></p></section>
+        <section><h2>Jika hasilnya berbeda</h2><details><summary>Informasi apa yang perlu diperiksa ulang?</summary><p>Pastikan identitas produk, versi, pesan error lengkap, dan kondisi pemicu sudah tercatat. Pisahkan pengamatan dari dugaan, lalu cocokkan dengan dokumentasi resmi.</p></details><a href="https://infosys.beckhoff.com/" target="_blank" rel="noopener noreferrer">Buka Beckhoff Information System →</a></section>
+        <label class="complete"><input id="mark-complete" type="checkbox" ${completed.has(id) ? 'checked' : ''}>Saya sudah menyelesaikan materi ini</label>
+        <div class="article-nav">
+          ${activePath ? `<button class="outline" data-path="${activePath}">← Kembali ke paket</button>` : ''}
+          ${index >= 0 ? `<button class="outline" data-open="${sequence[Math.max(0,index-1)].id}" ${index === 0 ? 'disabled' : ''}>← Bab sebelumnya</button><button data-open="${sequence[Math.min(sequence.length-1,index+1)].id}" ${index === sequence.length-1 ? 'disabled' : ''}>Bab berikutnya →</button>` : '<button id="more-materials">Kembali jelajahi materi →</button>'}
+        </div>
+      </article>
+      <aside class="toc" aria-label="Daftar isi artikel"><strong>Di halaman ini</strong></aside>
+    </div>`;
+  buildArticleToc();
+  $('#reader h1').focus({ preventScroll: true });
+}
 function navigate(id){location.hash='materi/'+id;}
 document.addEventListener('click',async e=>{const path=e.target.closest('[data-path]');if(path){location.hash='paket/'+path.dataset.path;return;}const lesson=e.target.closest('[data-path-lesson]');if(lesson){activePath=lesson.dataset.parentPath;navigate(lesson.dataset.pathLesson);return;}if(e.target.closest('#back-paths')){view='course';location.hash='pembelajaran';return;}const pager=e.target.closest('[data-page]');if(pager&&!pager.disabled){const pagination=pager.closest('.pagination');const category=pagination.dataset.category;const basic=pagination.id==='basic-pagination';const page=Number(pager.dataset.page);if(category)sectionPages.set(category,page);else if(basic)basicPage=page;else currentPage=page;filter(false);$(category?'#category-'+category:basic?'#basic-materials':'#listing').scrollIntoView({block:'start'});const next=pagination.querySelector('[aria-current]');if(next)next.focus({preventScroll:true});return;}const open=e.target.closest('[data-open]');if(open&&!open.disabled){navigate(open.dataset.open);return;}const section=e.target.closest('[data-section]');if(section){e.preventDefault();document.getElementById(section.dataset.section).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return;}if(e.target.closest('#back-list,#more-materials')){location.hash=viewHashes[view];return;}if(e.target.closest('#copy-note')){try{await navigator.clipboard.writeText($('#note-code').textContent);$('#copy-status').textContent='Template disalin.';}catch{$('#copy-status').textContent='Clipboard tidak tersedia. Pilih dan salin template di atas.';}}});
 document.addEventListener('change',e=>{if(e.target.id==='mark-complete'){e.target.checked?completed.add(active):completed.delete(active);save();}});
